@@ -4354,7 +4354,7 @@ function _expandFromEnv(value) {
 const _inlineRuntimeConfig = {
   "app": {
     "baseURL": "/",
-    "buildId": "3f8c5210-1575-4c4d-8511-ebd4376e6b29",
+    "buildId": "a2021678-c61e-47ec-b2bc-4ad62461ff8c",
     "buildAssetsDir": "/_nuxt/",
     "cdnURL": ""
   },
@@ -4364,16 +4364,6 @@ const _inlineRuntimeConfig = {
       "/__nuxt_error": {
         "cache": false,
         "isr": false
-      },
-      "/_nuxt/builds/meta/**": {
-        "headers": {
-          "cache-control": "public, max-age=31536000, immutable"
-        }
-      },
-      "/_nuxt/builds/**": {
-        "headers": {
-          "cache-control": "public, max-age=1, immutable"
-        }
       },
       "/_nuxt/**": {
         "headers": {
