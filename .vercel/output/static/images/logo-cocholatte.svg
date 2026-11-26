@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <defs>
+    <!-- Filtro de sombra suave -->
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#49302A" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- Círculo exterior rosa pastel con borde decorativo punteado -->
+  <circle cx="250" cy="250" r="236" fill="#FCE4EF" />
+  
+  <!-- Círculo principal rosa Cocholatte (#F274AB) -->
+  <circle cx="250" cy="250" r="218" fill="#F274AB" filter="url(#softGlow)" />
+
+  <!-- Anillo concéntrico interior blanco punteado/delicado -->
+  <circle cx="250" cy="250" r="198" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-dasharray="6 6" opacity="0.9" />
+  <circle cx="250" cy="250" r="190" fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity="0.6" />
+
+  <!-- Detalle decorativo de repostería (corona de perlas / glaseado artesanal superior) -->
+  <g fill="#FFFFFF" opacity="0.95">
+    <circle cx="250" cy="74" r="5" />
+    <circle cx="230" cy="76" r="3.5" />
+    <circle cx="270" cy="76" r="3.5" />
+    <circle cx="212" cy="82" r="3" />
+    <circle cx="288" cy="82" r="3" />
+  </g>
+
+  <!-- Silueta elegante de cupcake o manga pastelera en la parte superior -->
+  <g transform="translate(250, 142) scale(0.9)" stroke="#FFFFFF" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Remolino de crema suave -->
+    <path d="M-1,-26 C-1,-32 1,-32 1,-26 C2,-18 -12,-8 -12,2 C-12,8 -6,12 0,12 C6,12 12,8 12,2 C12,-8 -2,-18 -1,-26 Z" fill="#FFFFFF" fill-opacity="0.25"/>
+    <path d="M-18,12 C-22,12 -24,15 -23,18 L-17,34 C-16,37 -13,39 -9,39 L9,39 C13,39 16,37 17,34 L23,18 C24,15 22,12 18,12 Z" fill="#FFFFFF" fill-opacity="0.9"/>
+    <!-- Líneas del pirotín -->
+    <line x1="-9" y1="18" x2="-6" y2="34" stroke="#F274AB" stroke-width="2" />
+    <line x1="0" y1="18" x2="0" y2="34" stroke="#F274AB" stroke-width="2" />
+    <line x1="9" y1="18" x2="6" y2="34" stroke="#F274AB" stroke-width="2" />
+    <!-- Cereza o detalle superior -->
+    <circle cx="0" cy="-28" r="4.5" fill="#FFFFFF" />
+  </g>
+
+  <!-- Tipografía manuscrita principal blanca "Cocholatte" -->
+  <!-- Curva personalizada o texto tipográfico de impacto visual -->
+  <text x="250" y="278" 
+        text-anchor="middle" 
+        fill="#FFFFFF" 
+        font-family="'Playfair Display', 'Brush Script MT', cursive, serif" 
+        font-size="62" 
+        font-weight="bold" 
+        font-style="italic"
+        letter-spacing="1">
+    Cocholatte
+  </text>
+
+  <!-- Texto secundario con diseño de arco artesanal "REPOSTERO" -->
+  <g transform="translate(250, 325)">
+    <!-- Línea decorativa izquierda -->
+    <line x1="-120" y1="-8" x2="-65" y2="-8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+    <circle cx="-60" cy="-8" r="2.5" fill="#FFFFFF" />
+    
+    <!-- REPOSTERO -->
+    <text x="0" y="0" 
+          text-anchor="middle" 
+          fill="#FFFFFF" 
+          font-family="'Poppins', sans-serif" 
+          font-size="19" 
+          font-weight="600" 
+          letter-spacing="5">
+      REPOSTERO
+    </text>
+
+    <!-- Línea decorativa derecha -->
+    <circle cx="60" cy="-8" r="2.5" fill="#FFFFFF" />
+    <line x1="65" y1="-8" x2="120" y2="-8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+  </g>
+
+  <!-- Detalle inferior "HECHO CON AMOR" o fecha -->
+  <text x="250" y="375" 
+        text-anchor="middle" 
+        fill="#FFFFFF" 
+        font-family="'Poppins', sans-serif" 
+        font-size="12" 
+        font-weight="400" 
+        letter-spacing="3" 
+        opacity="0.9">
+    PASTELERÍA ARTESANAL
+  </text>
+
+  <!-- Pequeño corazón inferior -->
+  <path d="M 250,404 C 250,404 242,396 238,391 C 234,386 235,380 240,379 C 244,378 248,382 250,385 C 252,382 256,378 260,379 C 265,380 266,386 262,391 Z" fill="#FFFFFF" opacity="0.9" />
+</svg>

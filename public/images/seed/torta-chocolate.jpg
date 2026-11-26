@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" height="100%">
+  <rect width="600" height="600" fill="#FFF8F2"/>
+  <circle cx="300" cy="300" r="260" fill="#FCE4EF" opacity="0.6"/>
+  <!-- Base de Torta -->
+  <ellipse cx="300" cy="420" rx="190" ry="40" fill="#49302A" opacity="0.15"/>
+  <rect x="150" y="240" width="300" height="170" rx="20" fill="#49302A"/>
+  <!-- Capa interior de manjar -->
+  <rect x="150" y="315" width="300" height="20" fill="#D97706"/>
+  <!-- Cobertura de chocolate sedoso -->
+  <path d="M 150,250 C 170,270 200,285 240,265 C 280,245 320,285 360,260 C 400,235 430,270 450,250 L 450,230 C 450,200 420,180 300,180 C 180,180 150,200 150,230 Z" fill="#2B1B17"/>
+  <!-- Ganache superior -->
+  <ellipse cx="300" cy="225" rx="150" ry="38" fill="#3E2723"/>
+  <!-- Virutas de chocolate y decoración -->
+  <circle cx="300" cy="210" r="14" fill="#F274AB"/>
+  <circle cx="260" cy="220" r="10" fill="#F9BDD5"/>
+  <circle cx="340" cy="220" r="10" fill="#F9BDD5"/>
+  <circle cx="230" cy="215" r="8" fill="#FFFFFF"/>
+  <circle cx="370" cy="215" r="8" fill="#FFFFFF"/>
+  <!-- Badge Cocholatte -->
+  <rect x="220" y="470" width="160" height="34" rx="17" fill="#F274AB"/>
+  <text x="300" y="492" text-anchor="middle" fill="#FFFFFF" font-family="'Poppins', sans-serif" font-size="13" font-weight="600" letter-spacing="1">TORTA CHOCOLATE</text>
+</svg>

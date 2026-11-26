@@ -1,0 +1,34 @@
+# Estado de la Implementación — Cocholatte Repostero
+
+## 1. Módulos Implementados al 100%
+- [x] **Identidad Visual & Logo:** Logo original incorporado fielmente en SVG vectorial (`public/images/logo-cocholatte.svg`) y favicon (`public/favicon.svg`), paleta cromática extraída (`#F274AB`, `#FCE4EF`, `#FFF8F2`, `#49302A`).
+- [x] **Design System:** 16 componentes base (`BaseButton`, `BaseInput`, `BaseSelect`, `BaseTextarea`, `BaseModal`, `BaseDrawer`, `BaseSwitch`, `BaseBadge`, `BaseLoader`, `BaseSkeleton`, `BaseEmptyState`, `BaseConfirmDialog`, `BaseToast`, `ImageUploader`, `QuantitySelector`, `WhatsAppButton`).
+- [x] **Sitio Público:**
+  - Header responsive con logo, navegación y menú móvil.
+  - Hero editorial con textos editables y composición de repostería boutique.
+  - Filtro dinámico de categorías por chips (con opción "Todos" y exclusión de categorías vacías).
+  - Sección de productos destacados.
+  - Catálogo completo con buscador por nombre, estados de carga y grilla adaptable.
+  - Detalle de producto en modal/drawer con galería, selector de cantidad y observaciones.
+  - Ficha individual de producto en `/productos/[slug]` con metadatos SEO y Schema.org.
+  - Sección Sobre Nosotros editable.
+  - Sección Información de Pedidos y Entregas.
+  - Sección Contacto y Horarios.
+  - Footer con año dinámico y enlace discreto a administración.
+  - Botón flotante de WhatsApp accesible en toda la navegación.
+- [x] **Integración con WhatsApp:** Click to Chat con mensaje pre-estructurado codificado, formato chileno (`569XXXXXXXX`), precio unitario y total referencial en CLP.
+- [x] **Panel de Administración (`/admin`):**
+  - Autenticación con Supabase Auth y validación obligatoria contra `admin_users`.
+  - Recuperación de contraseña (`/admin/recuperar-contrasena`).
+  - Dashboard con métricas clave (publicados, ocultos, agotados) y accesos directos.
+  - CRUD completo de productos con auto-slug, precios en CLP, switches y confirmación de borrado.
+  - CRUD de categorías con validación de no eliminación si existen productos vinculados.
+  - "Mi Sitio Web": edición visual de Portada, Sobre Nosotros, Pedidos y Contacto.
+  - Configuración general: teléfono de WhatsApp, redes sociales, horarios y SEO.
+- [x] **Persistencia & Seguridad:**
+  - Migración SQL completa con 5 tablas, triggers para `updated_at`, índices y constraints.
+  - Políticas RLS para lectura pública y mutación estricta de administradores.
+  - Configuración de buckets y políticas de Supabase Storage.
+  - Datos de demostración (seed) con 8 delicias artesanales y 6 categorías.
+- [x] **Calidad y Pruebas:**
+  - 25 pruebas unitarias automatizadas con Vitest cubriendo formateo CLP, WhatsApp, slugs, productos y categorías.
