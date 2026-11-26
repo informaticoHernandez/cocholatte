@@ -4354,7 +4354,7 @@ function _expandFromEnv(value) {
 const _inlineRuntimeConfig = {
   "app": {
     "baseURL": "/",
-    "buildId": "be11acf4-02cf-465a-84e9-3cfe093157a0",
+    "buildId": "3f8c5210-1575-4c4d-8511-ebd4376e6b29",
     "buildAssetsDir": "/_nuxt/",
     "cdnURL": ""
   },
@@ -4384,8 +4384,8 @@ const _inlineRuntimeConfig = {
   },
   "public": {
     "supabase": {
-      "url": "https://placeholder-project.supabase.co",
-      "key": "placeholder-anon-key",
+      "url": "https://exlwsnkeuwyzqduehxgq.supabase.co",
+      "key": "sb_publishable_wRYX9XpFGT7oU3iS4TMbNg__NBldTka",
       "redirect": false,
       "redirectOptions": {
         "login": "/login",
@@ -4395,7 +4395,7 @@ const _inlineRuntimeConfig = {
         "saveRedirectToCookie": false
       },
       "cookieName": "sb",
-      "cookiePrefix": "sb-placeholder-project-auth-token",
+      "cookiePrefix": "sb-exlwsnkeuwyzqduehxgq-auth-token",
       "useSsrCookies": true,
       "cookieOptions": {
         "maxAge": 28800,
@@ -5213,5 +5213,5 @@ function defineRenderHandler(render) {
   });
 }
 
-export { $fetch as $, getHeader as A, setCookie as B, withTrailingSlash as C, withoutTrailingSlash as D, withQuery as a, useNitroApp as b, getQuery as c, defineRenderHandler as d, encodePath as e, createError$1 as f, getRouteRulesForPath as g, destr as h, getRouteRules as i, joinRelativeURL as j, getResponseStatusText as k, getResponseStatus as l, parseURL as m, decodePath as n, hasProtocol as o, parseQuery as p, isScriptProtocol as q, joinURL as r, sanitizeStatusCode as s, toNodeListener as t, useRuntimeConfig as u, getContext as v, withoutBase as w, defu as x, createHooks as y, executeAsync as z };
+export { $fetch as $, executeAsync as A, getHeader as B, setCookie as C, withTrailingSlash as D, withoutTrailingSlash as E, withQuery as a, useNitroApp as b, withLeadingSlash as c, defineRenderHandler as d, encodePath as e, getQuery as f, getRouteRulesForPath as g, createError$1 as h, destr as i, joinRelativeURL as j, getRouteRules as k, getResponseStatusText as l, getResponseStatus as m, parseURL as n, decodePath as o, parseQuery as p, hasProtocol as q, isScriptProtocol as r, joinURL as s, toNodeListener as t, useRuntimeConfig as u, sanitizeStatusCode as v, withoutBase as w, getContext as x, defu as y, createHooks as z };
 //# sourceMappingURL=nitro.mjs.map

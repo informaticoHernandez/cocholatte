@@ -1,5 +1,5 @@
 import process from 'node:process';globalThis._importMeta_=globalThis._importMeta_||{url:"file:///_entry.js",env:process.env};import { toRef, isRef, hasInjectionContext, getCurrentInstance, defineAsyncComponent, defineComponent, h, inject, computed, unref, shallowRef, provide, shallowReactive, createElementBlock, ref, createApp, isVNode, createCommentVNode, onErrorCaptured, onServerPrefetch, createVNode, resolveDynamicComponent, reactive, effectScope, getCurrentScope, mergeProps, withCtx, Suspense, nextTick, Fragment, isReadonly, useSSRContext, isShallow, isReactive, toRaw } from 'vue';
-import { m as parseURL, e as encodePath, n as decodePath, o as hasProtocol, q as isScriptProtocol, r as joinURL, a as withQuery, s as sanitizeStatusCode, v as getContext, $ as $fetch, x as defu, y as createHooks, f as createError$1, z as executeAsync, A as getHeader, B as setCookie } from '../_/nitro.mjs';
+import { n as parseURL, e as encodePath, o as decodePath, q as hasProtocol, r as isScriptProtocol, s as joinURL, a as withQuery, v as sanitizeStatusCode, x as getContext, $ as $fetch, y as defu, z as createHooks, h as createError$1, A as executeAsync, B as getHeader, C as setCookie } from '../_/nitro.mjs';
 import { b as baseURL } from '../routes/renderer.mjs';
 import { useRoute as useRoute$1, RouterView, START_LOCATION, createMemoryHistory, createRouter } from 'vue-router';
 import { createServerClient, parseCookieHeader } from '@supabase/ssr';
@@ -11,7 +11,6 @@ import 'node:buffer';
 import 'node:fs';
 import 'node:path';
 import 'node:crypto';
-import 'vue-bundle-renderer/runtime';
 import 'unhead/server';
 import 'devalue';
 import 'unhead/utils';
@@ -621,7 +620,7 @@ const _routes = [
   {
     name: "index",
     path: "/",
-    component: () => import('./pages-BPLe8SFy.mjs')
+    component: () => import('./pages-BvmYxHZb.mjs')
   },
   {
     name: "admin",
@@ -638,7 +637,7 @@ const _routes = [
   {
     name: "productos-slug",
     path: "/productos/:slug()",
-    component: () => import('./_slug_-DItlySol.mjs')
+    component: () => import('./_slug_-WP7whh9z.mjs')
   },
   {
     name: "admin-productos-id",
@@ -650,7 +649,7 @@ const _routes = [
     name: "admin-contenido",
     path: "/admin/contenido",
     meta: { ...__nuxt_page_meta$5 || {}, ...{ "middleware": "admin-auth" } },
-    component: () => import('./contenido-C6jeKOE3.mjs')
+    component: () => import('./contenido-V3vYqECB.mjs')
   },
   {
     name: "admin-productos",
@@ -674,7 +673,7 @@ const _routes = [
     name: "admin-configuracion",
     path: "/admin/configuracion",
     meta: { ...__nuxt_page_meta$1 || {}, ...{ "middleware": "admin-auth" } },
-    component: () => import('./configuracion-eDpHLiU5.mjs')
+    component: () => import('./configuracion-BWPhS4Rx.mjs')
   },
   {
     name: "admin-recuperar-contrasena",
@@ -1126,7 +1125,7 @@ const plugins = [
 const layouts = {
   admin: defineAsyncComponent(() => import('./admin-Ca3G4Fjt.mjs').then((m) => m.default || m)),
   auth: defineAsyncComponent(() => import('./auth-MQ5lXmKS.mjs').then((m) => m.default || m)),
-  default: defineAsyncComponent(() => import('./default-rIodqdHj.mjs').then((m) => m.default || m))
+  default: defineAsyncComponent(() => import('./default-BDiJhWHC.mjs').then((m) => m.default || m))
 };
 const routeRulesMatcher = _routeRulesMatcher;
 const LayoutLoader = defineComponent({

@@ -14,7 +14,6 @@ import 'node:path';
 import 'node:crypto';
 import './server.mjs';
 import '../routes/renderer.mjs';
-import 'vue-bundle-renderer/runtime';
 import 'unhead/server';
 import 'devalue';
 import 'unhead/utils';

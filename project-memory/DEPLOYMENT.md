@@ -28,3 +28,21 @@ Nuxt 4 está preconfigurado con el preset `nitro: { preset: 'vercel' }`.
      VALUES ('UUID_DEL_USUARIO_CREADO', 'tu-correo@cocholatte.cl', 'admin');
      ```
 5. En Supabase > Project Settings > API, copiar la `Project URL` y `anon public key` y colocarlas en `.env` (local) y en las variables de Vercel (producción).
+
+## 4. Resolución de Empaquetado Serverless en Vercel
+En despliegues serverless sobre AWS Lambda en Vercel con Nuxt/Nitro, las dependencias de runtime SSR deben quedar empaquetadas directamente en el artefacto de la función (`.vercel/output/functions/__fallback.func`) para evitar errores `ERR_MODULE_NOT_FOUND` al ejecutar chunks como `renderer.mjs` o `error-500.mjs`.
+
+- Dependencias explícitas en `package.json`: `vue-bundle-renderer` y `@vue/shared`.
+- Configuración en `nuxt.config.ts`:
+  ```ts
+  nitro: {
+    preset: 'vercel',
+    externals: {
+      inline: [
+        'vue-bundle-renderer',
+        '@vue/shared'
+      ]
+    }
+  }
+  ```
+- Esto garantiza que Nitro incluya e inyecte el runtime del bundle renderer y las utilidades compartidas de Vue dentro de los bundles o del `node_modules` local de la función serverless sin depender de resolución externa ausente en `/var/task`.

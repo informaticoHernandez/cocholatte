@@ -3,7 +3,6 @@ import { ssrRenderAttrs, ssrRenderAttr, ssrRenderSlot, ssrRenderComponent } from
 import { _ as _imports_0 } from './_virtual_public-47AQPY-D.mjs';
 import { B as BaseToast } from './BaseToast-BjT4j8cW.mjs';
 import '../routes/renderer.mjs';
-import 'vue-bundle-renderer/runtime';
 import '../_/nitro.mjs';
 import 'node:http';
 import 'node:https';

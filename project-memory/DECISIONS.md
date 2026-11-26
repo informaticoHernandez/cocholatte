@@ -18,3 +18,9 @@
 - **Contexto:** Los administradores suben fotos desde celulares con cámaras de 12-48 megapíxeles (archivos de 5 a 15 MB).
 - **Decisión:** Implementar compresión automática mediante HTML Canvas a WebP (máximo 1600px de lado y calidad 85%) antes de subir a Supabase Storage.
 - **Consecuencia:** Reducción drástica del ancho de banda y carga ultrarrápida del catálogo en dispositivos móviles.
+
+## ADR 05: Inlining de Dependencias Críticas SSR en Nitro para Vercel
+- **Contexto:** Al desplegar en Vercel Functions (AWS Lambda), el árbol de dependencias podado por el runtime no incluía paquetes transitivos requeridos por los chunks de Nitro (`vue-bundle-renderer` y `@vue/shared`), disparando errores 500 (`ERR_MODULE_NOT_FOUND`).
+- **Decisión:** Declarar `vue-bundle-renderer` y `@vue/shared` como dependencias directas en `package.json` y configurarlas en `nitro.externals.inline` dentro de `nuxt.config.ts`.
+- **Consecuencia:** Los chunks serverless inliningan el código del renderer y empaquetan `@vue/shared` en el `node_modules` aislado de la función serverless, garantizando arranque libre de dependencias no resueltas.
+

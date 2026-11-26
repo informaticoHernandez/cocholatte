@@ -1,4 +1,4 @@
-import { z as executeAsync } from '../_/nitro.mjs';
+import { A as executeAsync } from '../_/nitro.mjs';
 import { d as defineNuxtRouteMiddleware, n as navigateTo } from './server.mjs';
 import { u as useAdminAuth } from './useAdminAuth-_mp9oy4P.mjs';
 import 'node:http';
@@ -10,7 +10,6 @@ import 'node:path';
 import 'node:crypto';
 import 'vue';
 import '../routes/renderer.mjs';
-import 'vue-bundle-renderer/runtime';
 import 'vue/server-renderer';
 import 'unhead/server';
 import 'devalue';
