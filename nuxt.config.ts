@@ -54,6 +54,7 @@ export default defineNuxtConfig({
 
   experimental: {
     appManifest: false,
+    externalVue: false,
   },
 
   alias: {

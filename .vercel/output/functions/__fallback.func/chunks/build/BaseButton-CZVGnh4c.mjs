@@ -1,7 +1,6 @@
-import { defineComponent, computed, mergeProps, useSSRContext } from 'vue';
-import { ssrRenderAttrs, ssrRenderSlot } from 'vue/server-renderer';
+import { v as vueExports, d as ssrRenderAttrs_1, l as ssrRenderSlot_1 } from '../routes/renderer.mjs';
 
-const _sfc_main = /* @__PURE__ */ defineComponent({
+const _sfc_main = /* @__PURE__ */ vueExports.defineComponent({
   __name: "BaseButton",
   __ssrInlineRender: true,
   props: {
@@ -14,7 +13,7 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
   },
   setup(__props) {
     const props = __props;
-    const variantClasses = computed(() => {
+    const variantClasses = vueExports.computed(() => {
       switch (props.variant) {
         case "primary":
           return "bg-brand-pink text-white hover:bg-brand-pink-dark shadow-soft hover:shadow-soft-hover focus:ring-brand-pink active:scale-[0.98]";
@@ -30,7 +29,7 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
           return "";
       }
     });
-    const sizeClasses = computed(() => {
+    const sizeClasses = vueExports.computed(() => {
       switch (props.size) {
         case "sm":
           return "px-3 py-1.5 text-xs font-medium rounded-full gap-1.5";
@@ -42,7 +41,7 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
       }
     });
     return (_ctx, _push, _parent, _attrs) => {
-      _push(`<button${ssrRenderAttrs(mergeProps({
+      _push(`<button${ssrRenderAttrs_1(vueExports.mergeProps({
         type: __props.type,
         disabled: __props.disabled || __props.loading,
         class: ["inline-flex items-center justify-center transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 select-none", [
@@ -57,14 +56,14 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
       } else {
         _push(`<!---->`);
       }
-      ssrRenderSlot(_ctx.$slots, "default", {}, null, _push, _parent);
+      ssrRenderSlot_1(_ctx.$slots, "default", {}, null, _push, _parent);
       _push(`</button>`);
     };
   }
 });
 const _sfc_setup = _sfc_main.setup;
 _sfc_main.setup = (props, ctx) => {
-  const ssrContext = useSSRContext();
+  const ssrContext = vueExports.useSSRContext();
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/base/BaseButton.vue");
   return _sfc_setup ? _sfc_setup(props, ctx) : void 0;
 };

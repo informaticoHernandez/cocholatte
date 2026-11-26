@@ -1,7 +1,6 @@
-import { defineComponent, computed, mergeProps, useSSRContext } from 'vue';
-import { ssrRenderAttrs, ssrRenderSlot } from 'vue/server-renderer';
+import { v as vueExports, d as ssrRenderAttrs_1, l as ssrRenderSlot_1 } from '../routes/renderer.mjs';
 
-const _sfc_main = /* @__PURE__ */ defineComponent({
+const _sfc_main = /* @__PURE__ */ vueExports.defineComponent({
   __name: "BaseBadge",
   __ssrInlineRender: true,
   props: {
@@ -10,7 +9,7 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
   },
   setup(__props) {
     const props = __props;
-    const variantClasses = computed(() => {
+    const variantClasses = vueExports.computed(() => {
       switch (props.variant) {
         case "pink":
           return "bg-brand-pink-pastel text-brand-pink-dark border border-brand-pink/30";
@@ -27,7 +26,7 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
           return "bg-stone-100 text-stone-700 border border-stone-200";
       }
     });
-    const sizeClasses = computed(() => {
+    const sizeClasses = vueExports.computed(() => {
       switch (props.size) {
         case "sm":
           return "px-2 py-0.5 text-[11px] font-medium rounded-full";
@@ -37,17 +36,17 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
       }
     });
     return (_ctx, _push, _parent, _attrs) => {
-      _push(`<span${ssrRenderAttrs(mergeProps({
+      _push(`<span${ssrRenderAttrs_1(vueExports.mergeProps({
         class: ["inline-flex items-center gap-1.5 transition-colors select-none font-sans", [variantClasses.value, sizeClasses.value]]
       }, _attrs))}>`);
-      ssrRenderSlot(_ctx.$slots, "default", {}, null, _push, _parent);
+      ssrRenderSlot_1(_ctx.$slots, "default", {}, null, _push, _parent);
       _push(`</span>`);
     };
   }
 });
 const _sfc_setup = _sfc_main.setup;
 _sfc_main.setup = (props, ctx) => {
-  const ssrContext = useSSRContext();
+  const ssrContext = vueExports.useSSRContext();
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/base/BaseBadge.vue");
   return _sfc_setup ? _sfc_setup(props, ctx) : void 0;
 };

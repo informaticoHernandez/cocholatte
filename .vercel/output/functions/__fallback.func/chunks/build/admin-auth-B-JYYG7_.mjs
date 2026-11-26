@@ -8,13 +8,12 @@ import 'node:buffer';
 import 'node:fs';
 import 'node:path';
 import 'node:crypto';
-import 'vue';
 import '../routes/renderer.mjs';
-import 'vue/server-renderer';
+import '../_/shared.cjs.prod.mjs';
+import 'node:stream';
 import 'unhead/server';
 import 'devalue';
 import 'unhead/utils';
-import 'vue-router';
 import '@supabase/ssr';
 import './useSupabaseClient-DJk5LJy-.mjs';
 

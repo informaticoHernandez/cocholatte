@@ -1,10 +1,9 @@
-import { defineComponent, ref, mergeProps, withCtx, openBlock, createBlock, createVNode, toDisplayString, unref, useSSRContext } from 'vue';
-import { ssrRenderAttrs, ssrRenderComponent, ssrRenderSlot, ssrRenderClass, ssrRenderAttr, ssrRenderList, ssrInterpolate } from 'vue/server-renderer';
 import { _ as __nuxt_component_0 } from './nuxt-link-BXhdmk_4.mjs';
 import { u as useAdminAuth } from './useAdminAuth-_mp9oy4P.mjs';
 import { _ as _imports_0 } from './_virtual_public-47AQPY-D.mjs';
-import { useRoute } from 'vue-router';
 import { B as BaseToast } from './BaseToast-BjT4j8cW.mjs';
+import { v as vueExports, d as ssrRenderAttrs_1, a as ssrRenderComponent_1, l as ssrRenderSlot_1, h as ssrRenderClass_1, f as ssrRenderAttr_1, e as ssrRenderList_1, g as ssrInterpolate_1 } from '../routes/renderer.mjs';
+import { u as useRoute } from './server.mjs';
 import '../_/nitro.mjs';
 import 'node:http';
 import 'node:https';
@@ -13,16 +12,16 @@ import 'node:buffer';
 import 'node:fs';
 import 'node:path';
 import 'node:crypto';
-import './server.mjs';
-import '../routes/renderer.mjs';
+import './useSupabaseClient-DJk5LJy-.mjs';
+import './useToast-Dtb1udvd.mjs';
+import '../_/shared.cjs.prod.mjs';
+import 'node:stream';
 import 'unhead/server';
 import 'devalue';
 import 'unhead/utils';
 import '@supabase/ssr';
-import './useSupabaseClient-DJk5LJy-.mjs';
-import './useToast-Dtb1udvd.mjs';
 
-const _sfc_main$2 = /* @__PURE__ */ defineComponent({
+const _sfc_main$2 = /* @__PURE__ */ vueExports.defineComponent({
   __name: "AdminHeader",
   __ssrInlineRender: true,
   emits: ["toggle-sidebar"],
@@ -30,25 +29,25 @@ const _sfc_main$2 = /* @__PURE__ */ defineComponent({
     const { user } = useAdminAuth();
     return (_ctx, _push, _parent, _attrs) => {
       const _component_NuxtLink = __nuxt_component_0;
-      _push(`<header${ssrRenderAttrs(mergeProps({ class: "sticky top-0 z-30 h-16 bg-white border-b border-stone-200 px-4 sm:px-6 flex items-center justify-between shadow-xs" }, _attrs))}><div class="flex items-center gap-3"><button type="button" class="lg:hidden p-2 rounded-xl text-stone-600 hover:bg-stone-100 focus:outline-none" aria-label="Menú"><svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg></button><div class="flex items-center gap-2"><span class="text-xs font-semibold text-brand-pink uppercase tracking-wider hidden sm:inline"> Panel de Administración </span></div></div><div class="flex items-center gap-4">`);
-      _push(ssrRenderComponent(_component_NuxtLink, {
+      _push(`<header${ssrRenderAttrs_1(vueExports.mergeProps({ class: "sticky top-0 z-30 h-16 bg-white border-b border-stone-200 px-4 sm:px-6 flex items-center justify-between shadow-xs" }, _attrs))}><div class="flex items-center gap-3"><button type="button" class="lg:hidden p-2 rounded-xl text-stone-600 hover:bg-stone-100 focus:outline-none" aria-label="Menú"><svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg></button><div class="flex items-center gap-2"><span class="text-xs font-semibold text-brand-pink uppercase tracking-wider hidden sm:inline"> Panel de Administración </span></div></div><div class="flex items-center gap-4">`);
+      _push(ssrRenderComponent_1(_component_NuxtLink, {
         to: "/",
         target: "_blank",
         class: "text-xs font-medium text-stone-600 hover:text-brand-pink flex items-center gap-1.5 transition-colors"
       }, {
-        default: withCtx((_, _push2, _parent2, _scopeId) => {
+        default: vueExports.withCtx((_, _push2, _parent2, _scopeId) => {
           if (_push2) {
             _push2(`<span${_scopeId}>Ver sitio</span><svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"${_scopeId}><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"${_scopeId}></path></svg>`);
           } else {
             return [
-              createVNode("span", null, "Ver sitio"),
-              (openBlock(), createBlock("svg", {
+              vueExports.createVNode("span", null, "Ver sitio"),
+              (vueExports.openBlock(), vueExports.createBlock("svg", {
                 class: "h-3.5 w-3.5",
                 fill: "none",
                 viewBox: "0 0 24 24",
                 stroke: "currentColor"
               }, [
-                createVNode("path", {
+                vueExports.createVNode("path", {
                   "stroke-linecap": "round",
                   "stroke-linejoin": "round",
                   "stroke-width": "2",
@@ -60,18 +59,18 @@ const _sfc_main$2 = /* @__PURE__ */ defineComponent({
         }),
         _: 1
       }, _parent));
-      _push(`<div class="h-4 w-px bg-stone-200"></div><div class="flex items-center gap-2"><span class="text-xs text-stone-500 hidden md:inline truncate max-w-[180px]">${ssrInterpolate(unref(user)?.email)}</span><button type="button" class="rounded-xl px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors"> Cerrar sesión </button></div></div></header>`);
+      _push(`<div class="h-4 w-px bg-stone-200"></div><div class="flex items-center gap-2"><span class="text-xs text-stone-500 hidden md:inline truncate max-w-[180px]">${ssrInterpolate_1(vueExports.unref(user)?.email)}</span><button type="button" class="rounded-xl px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors"> Cerrar sesión </button></div></div></header>`);
     };
   }
 });
 const _sfc_setup$2 = _sfc_main$2.setup;
 _sfc_main$2.setup = (props, ctx) => {
-  const ssrContext = useSSRContext();
+  const ssrContext = vueExports.useSSRContext();
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/admin/AdminHeader.vue");
   return _sfc_setup$2 ? _sfc_setup$2(props, ctx) : void 0;
 };
 const AdminHeader = Object.assign(_sfc_main$2, { __name: "AdminHeader" });
-const _sfc_main$1 = /* @__PURE__ */ defineComponent({
+const _sfc_main$1 = /* @__PURE__ */ vueExports.defineComponent({
   __name: "AdminSidebar",
   __ssrInlineRender: true,
   props: {
@@ -96,15 +95,15 @@ const _sfc_main$1 = /* @__PURE__ */ defineComponent({
     };
     return (_ctx, _push, _parent, _attrs) => {
       const _component_NuxtLink = __nuxt_component_0;
-      _push(`<div${ssrRenderAttrs(_attrs)}>`);
+      _push(`<div${ssrRenderAttrs_1(_attrs)}>`);
       if (__props.isOpen) {
         _push(`<div class="fixed inset-0 z-40 bg-brand-chocolate/40 backdrop-blur-xs lg:hidden"></div>`);
       } else {
         _push(`<!---->`);
       }
-      _push(`<aside class="${ssrRenderClass([__props.isOpen ? "translate-x-0" : "-translate-x-full", "fixed top-0 bottom-0 left-0 z-50 w-64 bg-white border-r border-stone-200 flex flex-col justify-between transition-transform duration-300 lg:translate-x-0"])}"><div><div class="h-20 flex items-center gap-3 px-6 border-b border-stone-100"><div class="w-10 h-10 rounded-full bg-brand-pink p-1 overflow-hidden shadow-soft"><img${ssrRenderAttr("src", _imports_0)} alt="Cocholatte" class="w-full h-full object-contain"></div><div><h2 class="font-serif text-lg font-bold text-brand-chocolate">Cocholatte</h2><span class="text-[10px] uppercase tracking-wider text-brand-pink font-semibold">Administración</span></div></div><nav class="p-4 space-y-1 text-left"><!--[-->`);
-      ssrRenderList(links, (item) => {
-        _push(ssrRenderComponent(_component_NuxtLink, {
+      _push(`<aside class="${ssrRenderClass_1([__props.isOpen ? "translate-x-0" : "-translate-x-full", "fixed top-0 bottom-0 left-0 z-50 w-64 bg-white border-r border-stone-200 flex flex-col justify-between transition-transform duration-300 lg:translate-x-0"])}"><div><div class="h-20 flex items-center gap-3 px-6 border-b border-stone-100"><div class="w-10 h-10 rounded-full bg-brand-pink p-1 overflow-hidden shadow-soft"><img${ssrRenderAttr_1("src", _imports_0)} alt="Cocholatte" class="w-full h-full object-contain"></div><div><h2 class="font-serif text-lg font-bold text-brand-chocolate">Cocholatte</h2><span class="text-[10px] uppercase tracking-wider text-brand-pink font-semibold">Administración</span></div></div><nav class="p-4 space-y-1 text-left"><!--[-->`);
+      ssrRenderList_1(links, (item) => {
+        _push(ssrRenderComponent_1(_component_NuxtLink, {
           key: item.path,
           to: item.path,
           onClick: ($event) => emit("close"),
@@ -112,25 +111,25 @@ const _sfc_main$1 = /* @__PURE__ */ defineComponent({
             isActive(item.path) ? "bg-brand-pink text-white shadow-soft" : "text-stone-600 hover:bg-brand-pink-pastel/50 hover:text-brand-chocolate"
           ]]
         }, {
-          default: withCtx((_, _push2, _parent2, _scopeId) => {
+          default: vueExports.withCtx((_, _push2, _parent2, _scopeId) => {
             if (_push2) {
-              _push2(`<svg class="h-5 w-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"${_scopeId}><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"${ssrRenderAttr("d", item.icon)}${_scopeId}></path></svg><span${_scopeId}>${ssrInterpolate(item.label)}</span>`);
+              _push2(`<svg class="h-5 w-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"${_scopeId}><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"${ssrRenderAttr_1("d", item.icon)}${_scopeId}></path></svg><span${_scopeId}>${ssrInterpolate_1(item.label)}</span>`);
             } else {
               return [
-                (openBlock(), createBlock("svg", {
+                (vueExports.openBlock(), vueExports.createBlock("svg", {
                   class: "h-5 w-5 flex-shrink-0",
                   fill: "none",
                   viewBox: "0 0 24 24",
                   stroke: "currentColor"
                 }, [
-                  createVNode("path", {
+                  vueExports.createVNode("path", {
                     "stroke-linecap": "round",
                     "stroke-linejoin": "round",
                     "stroke-width": "2",
                     d: item.icon
                   }, null, 8, ["d"])
                 ])),
-                createVNode("span", null, toDisplayString(item.label), 1)
+                vueExports.createVNode("span", null, vueExports.toDisplayString(item.label), 1)
               ];
             }
           }),
@@ -143,37 +142,37 @@ const _sfc_main$1 = /* @__PURE__ */ defineComponent({
 });
 const _sfc_setup$1 = _sfc_main$1.setup;
 _sfc_main$1.setup = (props, ctx) => {
-  const ssrContext = useSSRContext();
+  const ssrContext = vueExports.useSSRContext();
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/admin/AdminSidebar.vue");
   return _sfc_setup$1 ? _sfc_setup$1(props, ctx) : void 0;
 };
 const AdminSidebar = Object.assign(_sfc_main$1, { __name: "AdminSidebar" });
-const _sfc_main = /* @__PURE__ */ defineComponent({
+const _sfc_main = /* @__PURE__ */ vueExports.defineComponent({
   __name: "admin",
   __ssrInlineRender: true,
   setup(__props) {
-    const isSidebarOpen = ref(false);
+    const isSidebarOpen = vueExports.ref(false);
     return (_ctx, _push, _parent, _attrs) => {
-      _push(`<div${ssrRenderAttrs(mergeProps({ class: "min-h-screen bg-stone-50 text-brand-chocolate" }, _attrs))}>`);
-      _push(ssrRenderComponent(AdminSidebar, {
+      _push(`<div${ssrRenderAttrs_1(vueExports.mergeProps({ class: "min-h-screen bg-stone-50 text-brand-chocolate" }, _attrs))}>`);
+      _push(ssrRenderComponent_1(AdminSidebar, {
         "is-open": isSidebarOpen.value,
         onClose: ($event) => isSidebarOpen.value = false
       }, null, _parent));
       _push(`<div class="lg:pl-64 flex flex-col min-h-screen">`);
-      _push(ssrRenderComponent(AdminHeader, {
+      _push(ssrRenderComponent_1(AdminHeader, {
         onToggleSidebar: ($event) => isSidebarOpen.value = !isSidebarOpen.value
       }, null, _parent));
       _push(`<main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">`);
-      ssrRenderSlot(_ctx.$slots, "default", {}, null, _push, _parent);
+      ssrRenderSlot_1(_ctx.$slots, "default", {}, null, _push, _parent);
       _push(`</main></div>`);
-      _push(ssrRenderComponent(BaseToast, null, null, _parent));
+      _push(ssrRenderComponent_1(BaseToast, null, null, _parent));
       _push(`</div>`);
     };
   }
 });
 const _sfc_setup = _sfc_main.setup;
 _sfc_main.setup = (props, ctx) => {
-  const ssrContext = useSSRContext();
+  const ssrContext = vueExports.useSSRContext();
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("layouts/admin.vue");
   return _sfc_setup ? _sfc_setup(props, ctx) : void 0;
 };

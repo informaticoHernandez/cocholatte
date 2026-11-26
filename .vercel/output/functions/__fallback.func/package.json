@@ -4,7 +4,6 @@
   "type": "module",
   "private": true,
   "dependencies": {
-    "@babel/parser": "7.29.15",
     "@supabase/auth-js": "2.119.2",
     "@supabase/functions-js": "2.119.2",
     "@supabase/phoenix": "0.4.5",
@@ -13,26 +12,13 @@
     "@supabase/ssr": "0.7.0",
     "@supabase/storage-js": "2.119.2",
     "@supabase/supabase-js": "2.119.2",
-    "@vue/compiler-core": "3.5.46",
-    "@vue/compiler-dom": "3.5.46",
-    "@vue/compiler-ssr": "3.5.46",
-    "@vue/devtools-api": "6.6.4",
-    "@vue/reactivity": "3.5.46",
-    "@vue/runtime-core": "3.5.46",
-    "@vue/runtime-dom": "3.5.46",
-    "@vue/server-renderer": "3.5.46",
-    "@vue/shared": "3.5.46",
     "cookie": "1.1.1",
     "devalue": "5.9.4",
     "entities": "6.0.1",
-    "estree-walker": "2.0.2",
     "hookable": "6.1.2",
     "iceberg-js": "0.8.1",
     "parse5": "7.3.0",
-    "source-map-js": "1.2.4",
     "tslib": "2.8.1",
-    "unhead": "2.1.19",
-    "vue": "3.5.46",
-    "vue-router": "4.6.5"
+    "unhead": "2.1.19"
   }
 }

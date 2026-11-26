@@ -1,12 +1,11 @@
-import { hasInjectionContext, inject } from 'vue';
-import { u as useNuxtApp } from './server.mjs';
-import { u as useHead$1, h as headSymbol } from '../routes/renderer.mjs';
+import { c as useNuxtApp } from './server.mjs';
+import { u as useHead$1, v as vueExports, o as headSymbol } from '../routes/renderer.mjs';
 
 function injectHead(nuxtApp) {
   const nuxt = nuxtApp || useNuxtApp();
   return nuxt.ssrContext?.head || nuxt.runWithContext(() => {
-    if (hasInjectionContext()) {
-      const head = inject(headSymbol);
+    if (vueExports.hasInjectionContext()) {
+      const head = vueExports.inject(headSymbol);
       if (!head) {
         throw new Error("[nuxt] [unhead] Missing Unhead instance.");
       }
