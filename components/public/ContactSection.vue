@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Clock, MapPin, Mail } from 'lucide-vue-next';
 import { useSiteSettings } from '~/composables/useSiteSettings';
 import WhatsAppButton from '~/components/base/WhatsAppButton.vue';
 
@@ -26,7 +27,7 @@ const { settings } = useSiteSettings();
           <div class="space-y-4 pt-2">
             <!-- Horarios -->
             <div v-if="settings.business_hours" class="flex items-start gap-3">
-              <span class="text-lg">🕒</span>
+              <Clock :size="24" :stroke-width="1.8" class="text-brand-pink shrink-0 mt-0.5" />
               <div>
                 <p class="text-xs font-semibold text-brand-chocolate uppercase tracking-wider">Horario de Atención</p>
                 <p class="text-sm text-stone-600">{{ settings.business_hours }}</p>
@@ -35,7 +36,7 @@ const { settings } = useSiteSettings();
 
             <!-- Ubicación -->
             <div v-if="settings.location" class="flex items-start gap-3">
-              <span class="text-lg">📍</span>
+              <MapPin :size="24" :stroke-width="1.8" class="text-brand-pink shrink-0 mt-0.5" />
               <div>
                 <p class="text-xs font-semibold text-brand-chocolate uppercase tracking-wider">Ubicación</p>
                 <p class="text-sm text-stone-600">{{ settings.location }}</p>
@@ -44,7 +45,7 @@ const { settings } = useSiteSettings();
 
             <!-- Email (opcional) -->
             <div v-if="settings.contact_email" class="flex items-start gap-3">
-              <span class="text-lg">✉️</span>
+              <Mail :size="24" :stroke-width="1.8" class="text-brand-pink shrink-0 mt-0.5" />
               <div>
                 <p class="text-xs font-semibold text-brand-chocolate uppercase tracking-wider">Correo Electrónico</p>
                 <a :href="`mailto:${settings.contact_email}`" class="text-sm text-brand-pink hover:underline">

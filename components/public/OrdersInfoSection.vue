@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { Clock, Truck, Gift } from 'lucide-vue-next';
 import { useSiteContent } from '~/composables/useSiteContent';
 
 const { contents } = useSiteContent();
@@ -25,8 +26,8 @@ const extraData = computed(() => ordersContent.value?.additional_data || {});
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
         <!-- Tarjeta 1: Anticipación -->
         <div class="rounded-3xl bg-white p-8 border border-brand-pink-pastel shadow-soft text-left space-y-4 transition-transform hover:-translate-y-1">
-          <div class="w-12 h-12 rounded-2xl bg-brand-pink-pastel flex items-center justify-center text-brand-pink text-xl font-bold">
-            ⏰
+          <div class="w-12 h-12 rounded-2xl bg-brand-pink-pastel flex items-center justify-center text-brand-pink">
+            <Clock :size="26" :stroke-width="1.8" />
           </div>
           <h3 class="font-serif text-xl font-bold text-brand-chocolate">Anticipación Requerida</h3>
           <p class="text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
@@ -36,8 +37,8 @@ const extraData = computed(() => ordersContent.value?.additional_data || {});
 
         <!-- Tarjeta 2: Entregas -->
         <div class="rounded-3xl bg-white p-8 border border-brand-pink-pastel shadow-soft text-left space-y-4 transition-transform hover:-translate-y-1">
-          <div class="w-12 h-12 rounded-2xl bg-brand-pink-pastel flex items-center justify-center text-brand-pink text-xl font-bold">
-            🛵
+          <div class="w-12 h-12 rounded-2xl bg-brand-pink-pastel flex items-center justify-center text-brand-pink">
+            <Truck :size="26" :stroke-width="1.8" />
           </div>
           <h3 class="font-serif text-xl font-bold text-brand-chocolate">Zonas de Entrega</h3>
           <p class="text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
@@ -47,8 +48,8 @@ const extraData = computed(() => ordersContent.value?.additional_data || {});
 
         <!-- Tarjeta 3: Personalizados -->
         <div class="rounded-3xl bg-white p-8 border border-brand-pink-pastel shadow-soft text-left space-y-4 transition-transform hover:-translate-y-1">
-          <div class="w-12 h-12 rounded-2xl bg-brand-pink-pastel flex items-center justify-center text-brand-pink text-xl font-bold">
-            🎁
+          <div class="w-12 h-12 rounded-2xl bg-brand-pink-pastel flex items-center justify-center text-brand-pink">
+            <Gift :size="26" :stroke-width="1.8" />
           </div>
           <h3 class="font-serif text-xl font-bold text-brand-chocolate">Pedidos Especiales</h3>
           <p class="text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
