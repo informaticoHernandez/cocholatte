@@ -51,23 +51,7 @@ export default defineNuxtConfig({
     strict: true,
     typeCheck: false // typecheck runs via script vue-tsc
   },
-
-  experimental: {
-    appManifest: false,
-    externalVue: false,
-  },
-
-  alias: {
-    '#app-manifest': 'unenv/runtime/mock/empty',
-  },
-
   nitro: {
     preset: 'vercel',
-    externals: {
-      inline: [
-        'vue-bundle-renderer',
-        '@vue/shared'
-      ]
-    }
   }
 })
