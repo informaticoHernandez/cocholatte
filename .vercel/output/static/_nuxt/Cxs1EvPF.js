@@ -1,1 +1,0 @@
-function t(r){const e=typeof r=="number"?r:Number(r);if(isNaN(e)||r===null||r===void 0)return"$0";const n=Math.max(0,Math.round(e));return new Intl.NumberFormat("es-CL",{style:"currency",currency:"CLP",maximumFractionDigits:0,minimumFractionDigits:0}).format(n)}export{t as f};

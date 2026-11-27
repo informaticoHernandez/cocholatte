@@ -5,6 +5,9 @@
 .nitro
 dist
 
+# Vercel
+.vercel/
+
 # Node dependencies
 node_modules
 
