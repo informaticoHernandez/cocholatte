@@ -84,19 +84,26 @@ onUnmounted(() => {
             </div>
 
             <!-- Header -->
-            <div class="flex items-center justify-between border-b border-stone-100 px-6 py-4">
-              <h3 class="font-serif text-xl font-bold text-brand-chocolate">
-                <slot name="title">{{ title }}</slot>
-              </h3>
-              <button
-                @click="close"
-                class="rounded-full p-2 text-stone-400 hover:bg-brand-pink-pastel/50 hover:text-brand-chocolate transition-colors"
-                aria-label="Cerrar"
-              >
-                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
+            <div class="flex items-center justify-between border-b border-stone-100 px-6 py-4 gap-2">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <slot name="title">
+                  <h3 class="font-serif text-xl font-bold text-brand-chocolate truncate">
+                    {{ title }}
+                  </h3>
+                </slot>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <slot name="header-actions" />
+                <button
+                  @click="close"
+                  class="rounded-full p-2 text-stone-400 hover:bg-brand-pink-pastel/50 hover:text-brand-chocolate transition-colors"
+                  aria-label="Cerrar"
+                >
+                  <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
             </div>
 
             <!-- Scrollable Content -->

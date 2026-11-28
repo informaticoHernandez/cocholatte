@@ -70,34 +70,37 @@ const handleWhatsAppCheckout = async () => {
   <BaseDrawer
     :model-value="isOpen"
     @update:model-value="isOpen = $event"
-    title="Mi pedido"
-    max-width="md"
   >
-    <div class="flex flex-col h-full -mx-4 -my-6 sm:-mx-6">
-      <!-- Encabezado con Contador y Botón Vaciar -->
-      <div class="px-6 py-4 border-b border-brand-pink-pastel/50 flex items-center justify-between bg-white/80 backdrop-blur-sm sticky top-0 z-10">
-        <div class="flex items-center gap-2">
-          <span class="font-serif text-lg font-bold text-brand-chocolate">Mi pedido</span>
-          <span
-            v-if="!isEmpty"
-            class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-semibold rounded-full bg-brand-pink-pastel text-brand-pink-dark"
-          >
-            {{ totalItemsCount }} {{ totalItemsCount === 1 ? 'unidad' : 'unidades' }}
-          </span>
-        </div>
-
-        <button
+    <!-- Título Principal con Contador de Unidades a la Derecha -->
+    <template #title>
+      <div class="flex items-center gap-2 min-w-0">
+        <h3 class="font-serif text-lg sm:text-xl font-bold text-brand-chocolate truncate">
+          Mi pedido
+        </h3>
+        <span
           v-if="!isEmpty"
-          type="button"
-          @click="isConfirmClearOpen = true"
-          class="text-xs text-stone-500 hover:text-rose-600 transition-colors inline-flex items-center gap-1 p-1 rounded-lg focus:outline-none focus:ring-1 focus:ring-rose-400"
-          title="Vaciar carrito"
+          class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-semibold rounded-full bg-brand-pink-pastel text-brand-pink-dark shrink-0"
         >
-          <Trash2 :size="14" />
-          <span>Vaciar</span>
-        </button>
+          {{ totalItemsCount }} {{ totalItemsCount === 1 ? 'unidad' : 'unidades' }}
+        </span>
       </div>
+    </template>
 
+    <!-- Acción Vaciar en la Cabecera Superior antes del botón de cierre -->
+    <template #header-actions>
+      <button
+        v-if="!isEmpty"
+        type="button"
+        @click="isConfirmClearOpen = true"
+        class="text-xs text-stone-500 hover:text-rose-600 transition-colors inline-flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-rose-50 focus:outline-none focus:ring-1 focus:ring-rose-400"
+        title="Vaciar carrito"
+      >
+        <Trash2 :size="14" />
+        <span>Vaciar</span>
+      </button>
+    </template>
+
+    <div class="flex flex-col h-full -mx-6 -my-6">
       <!-- Estado Vacío -->
       <div
         v-if="isEmpty"
