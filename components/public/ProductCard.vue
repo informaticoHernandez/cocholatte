@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { ShoppingBag } from 'lucide-vue-next';
-import type { Product } from '~/types';
+import type { Product, ProductVariant } from '~/types';
 import { formatCLP } from '~/utils/currency';
 import { useCart } from '~/composables/useCart';
 import BaseBadge from '~/components/base/BaseBadge.vue';
@@ -19,8 +19,47 @@ const emit = defineEmits<{
 
 const { addItem, lastAddedId } = useCart();
 
+const activeVariants = computed(() => (props.product.variants || []).filter((v) => v.is_active));
+const hasVariants = computed(() => !!props.product.has_variants && activeVariants.value.length > 0);
+
+const selectedVariant = ref<ProductVariant | null>(null);
+
+const initSelectedVariant = () => {
+  if (!hasVariants.value) {
+    selectedVariant.value = null;
+    return;
+  }
+  // Seleccionar la primera variante disponible; si no hay, la primera activa
+  const firstAvailable = activeVariants.value.find((v) => v.availability !== 'sold_out');
+  selectedVariant.value = firstAvailable || activeVariants.value[0] || null;
+};
+
+watch(
+  () => props.product,
+  () => {
+    initSelectedVariant();
+  },
+  { immediate: true }
+);
+
+const currentPrice = computed(() => {
+  if (hasVariants.value && selectedVariant.value) {
+    return selectedVariant.value.price;
+  }
+  return props.product.price;
+});
+
+const currentAvailability = computed(() => {
+  if (hasVariants.value && selectedVariant.value) {
+    return selectedVariant.value.availability;
+  }
+  return props.product.availability;
+});
+
+const isSoldOut = computed(() => currentAvailability.value === 'sold_out');
+
 const availabilityBadge = computed(() => {
-  switch (props.product.availability) {
+  switch (currentAvailability.value) {
     case 'available':
       return { variant: 'success' as const, text: 'Disponible' };
     case 'made_to_order':
@@ -32,12 +71,10 @@ const availabilityBadge = computed(() => {
   }
 });
 
-const isSoldOut = computed(() => props.product.availability === 'sold_out');
-
 const handleAddToCart = (e: MouseEvent) => {
   e.stopPropagation();
   if (isSoldOut.value) return;
-  addItem(props.product, 1);
+  addItem(props.product, 1, selectedVariant.value || undefined);
 };
 </script>
 
@@ -100,14 +137,39 @@ const handleAddToCart = (e: MouseEvent) => {
         <p class="mt-1 text-xs text-stone-500 line-clamp-2 leading-relaxed font-light">
           {{ product.description }}
         </p>
+
+        <!-- Selector de Tamaños (Chips compactos) -->
+        <div v-if="hasVariants" class="mt-3 flex flex-wrap items-center gap-1.5" @click.stop>
+          <span class="text-[10px] text-stone-400 font-medium mr-0.5">Tamaño:</span>
+          <button
+            v-for="v in activeVariants"
+            :key="v.id"
+            type="button"
+            @click="selectedVariant = v"
+            :disabled="v.availability === 'sold_out'"
+            class="px-2 py-0.5 text-[11px] font-medium rounded-lg transition-all border"
+            :class="[
+              selectedVariant?.id === v.id
+                ? 'bg-brand-pink text-white border-brand-pink shadow-xs'
+                : v.availability === 'sold_out'
+                ? 'bg-stone-100 text-stone-300 border-stone-200 cursor-not-allowed line-through'
+                : 'bg-white text-stone-600 border-stone-200 hover:border-brand-pink-pastel hover:text-brand-pink-dark'
+            ]"
+            :title="v.availability === 'sold_out' ? `${v.name} (Agotado)` : v.name"
+          >
+            {{ v.name }}
+          </button>
+        </div>
       </div>
 
       <!-- Precio y Acción -->
       <div class="mt-4 flex items-center justify-between gap-2 pt-3 border-t border-brand-pink-pastel/40">
         <div>
-          <span class="text-[10px] uppercase tracking-wider text-stone-400 block font-medium">Precio</span>
+          <span class="text-[10px] uppercase tracking-wider text-stone-400 block font-medium">
+            {{ hasVariants && !selectedVariant ? 'Desde' : 'Precio' }}
+          </span>
           <span class="font-serif text-lg sm:text-xl font-bold text-brand-chocolate">
-            {{ formatCLP(product.price) }}
+            {{ formatCLP(currentPrice) }}
           </span>
         </div>
 
@@ -117,7 +179,7 @@ const handleAddToCart = (e: MouseEvent) => {
           :disabled="isSoldOut"
           @click="handleAddToCart"
           class="inline-flex items-center gap-1.5 transition-transform active:scale-95"
-          :class="{ 'ring-2 ring-brand-pink scale-105': lastAddedId === product.id }"
+          :class="{ 'ring-2 ring-brand-pink scale-105': lastAddedId === (selectedVariant ? `${product.id}__${selectedVariant.id}` : product.id) }"
         >
           <ShoppingBag :size="16" class="text-brand-pink shrink-0" :stroke-width="1.8" />
           <span>{{ isSoldOut ? 'Agotado' : 'Agregar' }}</span>

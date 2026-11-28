@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import { ShoppingBag } from 'lucide-vue-next';
-import type { Product } from '~/types';
+import type { Product, ProductVariant } from '~/types';
 import { formatCLP } from '~/utils/currency';
 import { useCart } from '~/composables/useCart';
 import BaseDrawer from '~/components/base/BaseDrawer.vue';
@@ -23,10 +23,23 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: boolean): void;
 }>();
 
-const { addItem, lastAddedId } = useCart();
+const { addItem } = useCart();
 
 const quantity = ref(1);
 const activeImageIndex = ref(0);
+const selectedVariant = ref<ProductVariant | null>(null);
+
+const activeVariants = computed(() => (props.product?.variants || []).filter((v) => v.is_active));
+const hasVariants = computed(() => !!props.product?.has_variants && activeVariants.value.length > 0);
+
+const initSelectedVariant = () => {
+  if (!hasVariants.value) {
+    selectedVariant.value = null;
+    return;
+  }
+  const firstAvailable = activeVariants.value.find((v) => v.availability !== 'sold_out');
+  selectedVariant.value = firstAvailable || activeVariants.value[0] || null;
+};
 
 // Resetear estado al cambiar de producto
 watch(
@@ -34,7 +47,9 @@ watch(
   () => {
     quantity.value = 1;
     activeImageIndex.value = 0;
-  }
+    initSelectedVariant();
+  },
+  { immediate: true }
 );
 
 const images = computed(() => {
@@ -51,16 +66,29 @@ const images = computed(() => {
   return list.length > 0 ? list : ['/images/seed/torta-chocolate.svg'];
 });
 
-const totalReferencial = computed(() => {
-  if (!props.product) return 0;
-  return props.product.price * quantity.value;
+const currentPrice = computed(() => {
+  if (hasVariants.value && selectedVariant.value) {
+    return selectedVariant.value.price;
+  }
+  return props.product?.price || 0;
 });
 
-const isSoldOut = computed(() => props.product?.availability === 'sold_out');
+const currentAvailability = computed(() => {
+  if (hasVariants.value && selectedVariant.value) {
+    return selectedVariant.value.availability;
+  }
+  return props.product?.availability || 'available';
+});
+
+const isSoldOut = computed(() => currentAvailability.value === 'sold_out');
+
+const totalReferencial = computed(() => {
+  return currentPrice.value * quantity.value;
+});
 
 const handleAddToCart = () => {
   if (!props.product || isSoldOut.value) return;
-  addItem(props.product, quantity.value);
+  addItem(props.product, quantity.value, selectedVariant.value || undefined);
   emit('update:modelValue', false);
 };
 </script>
@@ -81,9 +109,9 @@ const handleAddToCart = () => {
 
         <div class="absolute top-4 left-4">
           <BaseBadge
-            :variant="product.availability === 'available' ? 'success' : product.availability === 'made_to_order' ? 'warning' : 'danger'"
+            :variant="currentAvailability === 'available' ? 'success' : currentAvailability === 'made_to_order' ? 'warning' : 'danger'"
           >
-            {{ product.availability === 'available' ? 'Disponible' : product.availability === 'made_to_order' ? 'Por encargo' : 'Agotado' }}
+            {{ currentAvailability === 'available' ? 'Disponible' : currentAvailability === 'made_to_order' ? 'Por encargo' : 'Agotado' }}
           </BaseBadge>
         </div>
       </div>
@@ -110,8 +138,40 @@ const handleAddToCart = () => {
           {{ product.name }}
         </h2>
         <p class="font-serif text-2xl font-bold text-brand-pink-dark mt-2">
-          {{ formatCLP(product.price) }} <span class="text-xs font-sans text-stone-500 font-normal">c/u</span>
+          {{ formatCLP(currentPrice) }} <span class="text-xs font-sans text-stone-500 font-normal">c/u</span>
         </p>
+      </div>
+
+      <!-- Selector de Variantes de Tamaño si corresponde -->
+      <div v-if="hasVariants" class="space-y-2.5 pt-3 border-t border-brand-pink-pastel/40">
+        <label class="block text-xs font-semibold text-brand-chocolate uppercase tracking-wider">
+          Selecciona un tamaño
+        </label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            v-for="v in activeVariants"
+            :key="v.id"
+            type="button"
+            @click="selectedVariant = v"
+            :disabled="v.availability === 'sold_out'"
+            class="flex flex-col p-3 rounded-2xl border text-left transition-all relative"
+            :class="[
+              selectedVariant?.id === v.id
+                ? 'border-brand-pink bg-brand-pink-pastel/30 ring-2 ring-brand-pink/50'
+                : v.availability === 'sold_out'
+                ? 'border-stone-200 bg-stone-50 opacity-50 cursor-not-allowed'
+                : 'border-stone-200 bg-white hover:border-brand-pink-pastel'
+            ]"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-medium text-xs text-brand-chocolate">{{ v.name }}</span>
+              <span v-if="v.availability === 'sold_out'" class="text-[10px] text-rose-500 font-medium">Agotado</span>
+            </div>
+            <span class="text-xs font-serif font-bold text-brand-pink-dark mt-1">
+              {{ formatCLP(v.price) }}
+            </span>
+          </button>
+        </div>
       </div>
 
       <!-- Descripción Completa -->
@@ -146,7 +206,7 @@ const handleAddToCart = () => {
     <template #footer>
       <div v-if="product">
         <div v-if="isSoldOut" class="text-center py-2">
-          <p class="text-sm font-medium text-rose-600">Este producto se encuentra temporalmente agotado.</p>
+          <p class="text-sm font-medium text-rose-600">Este producto o tamaño se encuentra temporalmente agotado.</p>
         </div>
         <BaseButton
           v-else

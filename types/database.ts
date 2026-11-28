@@ -12,6 +12,18 @@ export interface Category {
   updated_at: string;
 }
 
+export interface ProductVariant {
+  id: string;
+  product_id: string;
+  name: string;
+  price: number;
+  availability: ProductAvailability;
+  is_active: boolean;
+  sort_order: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface Product {
   id: string;
   category_id: string;
@@ -24,11 +36,13 @@ export interface Product {
   availability: ProductAvailability;
   is_active: boolean;
   is_featured: boolean;
+  has_variants?: boolean;
   sort_order: number;
   created_at: string;
   updated_at: string;
   // Joined relation:
   category?: Category;
+  variants?: ProductVariant[];
 }
 
 export interface SiteContent {

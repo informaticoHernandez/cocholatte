@@ -9,10 +9,11 @@
   - Filtro dinámico de categorías por chips (con opción "Todos" y exclusión de categorías vacías).
   - Sección de productos destacados.
   - Catálogo completo con buscador por nombre, estados de carga y grilla adaptable.
-  - Botón "Agregar al carrito" en tarjetas con microanimación, feedback toast y prevención para productos agotados.
-  - Detalle de producto en modal/drawer con galería, selector de cantidad y botón para incorporar al carrito.
-  - Ficha individual de producto en `/productos/[slug]` adaptada al flujo de agregar al carrito con metadatos SEO y Schema.org.
-  - Drawer de carrito de compras (`CartDrawer.vue`) con listado de productos, edición de cantidades, eliminación individual, vaciado con confirmación, observaciones generales y botón sticky en móvil y desktop.
+  - Soporte de productos simples y productos con variantes de tamaño y precio (selector de chips compacto en tarjeta de producto, precio dinámico, actualización de disponibilidad por variante).
+  - Botón "Agregar al carrito" en tarjetas con microanimación, feedback toast y prevención para productos o variantes agotadas.
+  - Detalle de producto en modal/drawer con galería, selector interactivo de tamaños/variantes, selector de cantidad y botón para incorporar al carrito.
+  - Ficha individual de producto en `/productos/[slug]` con soporte para selección de variantes, actualización reactiva de precio y metadatos SEO/Schema.org dinámicos.
+  - Drawer de carrito de compras (`CartDrawer.vue`) con listado de productos, indicación de tamaño de variante seleccionada (`Tamaño: ...`), edición de cantidades, eliminación individual, vaciado con confirmación, observaciones generales y botón sticky en móvil y desktop.
   - Sección Sobre Nosotros editable.
   - Sección Información de Pedidos y Entregas con iconografía Lucide.
   - Sección Contacto y Horarios con iconografía Lucide.
@@ -20,21 +21,23 @@
   - Botón flotante de WhatsApp accesible en toda la navegación.
 - [x] **Flujo de Carrito y WhatsApp:**
   - Carrito centralizado en `useCart.ts` mediante `useState` de Nuxt y persistencia en `localStorage` compatible con SSR (sin hidratación errónea).
-  - Validación previa al envío contra Supabase para detectar productos descontinuados, agotados o cambios de precio.
-  - Generación de mensaje consolidado multiproducto en `utils/whatsapp.ts` sin emojis, con totales referenciales y observaciones.
+  - Diferenciación de ítems por producto y variante (`${productId}__${variantId}`), acumulando cantidades del mismo tamaño por separado.
+  - Validación previa al envío contra Supabase para detectar productos descontinuados, variantes modificadas o agotadas, y cambios de precio.
+  - Generación de mensaje consolidado multiproducto en `utils/whatsapp.ts` sin emojis, con desglose de tamaño cuando aplica, totales referenciales y observaciones.
   - Click to Chat con mensaje pre-estructurado codificado, formato chileno (`569XXXXXXXX`), precio unitario y total referencial en CLP.
 - [x] **Panel de Administración (`/admin`):**
   - Autenticación con Supabase Auth y validación obligatoria contra `admin_users`.
   - Recuperación de contraseña (`/admin/recuperar-contrasena`).
   - Dashboard con métricas clave (publicados, ocultos, agotados) y accesos directos.
   - CRUD completo de productos con auto-slug, precios en CLP, switches y confirmación de borrado.
+  - Gestión opcional de variantes de tamaño y precio en creación (`/admin/productos/nuevo`) y edición (`/admin/productos/[id]`): interruptor reactivo, adición y remoción dinámica de variantes con iconos Lucide (`Plus`, `Trash2`), ordenamiento, disponibilidad individual y sincronización automática del precio base (`MIN(price)`).
   - CRUD de categorías con validación de no eliminación si existen productos vinculados.
   - "Mi Sitio Web": edición visual de Portada, Sobre Nosotros, Pedidos y Contacto.
   - Configuración general: teléfono de WhatsApp, redes sociales, horarios y SEO.
 - [x] **Persistencia & Seguridad:**
-  - Migración SQL completa con 5 tablas, triggers para `updated_at`, índices y constraints.
-  - Políticas RLS para lectura pública y mutación estricta de administradores.
+  - Migración SQL completa con tablas base y migración incremental `20261127000000_product_variants.sql` para variantes de productos con triggers para `updated_at`, sincronización de precio mínimo y constraints.
+  - Políticas RLS para lectura pública de variantes activas y mutación estricta de administradores, con GRANTs explícitos para roles `anon` y `authenticated`.
   - Configuración de buckets y políticas de Supabase Storage.
   - Datos de demostración (seed) con 8 delicias artesanales y 6 categorías.
 - [x] **Calidad y Pruebas:**
-  - 29 pruebas unitarias automatizadas con Vitest cubriendo formateo CLP, WhatsApp (individual y multiproducto), slugs, productos y categorías.
+  - 30 pruebas unitarias automatizadas con Vitest cubriendo formateo CLP, WhatsApp (individual, multiproducto y con variantes de tamaño), slugs, productos y categorías.

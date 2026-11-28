@@ -131,13 +131,18 @@ const handleWhatsAppCheckout = async () => {
           <!-- Detalles del Producto -->
           <div class="flex-1 min-w-0">
             <div class="flex items-start justify-between gap-2">
-              <h4 class="font-serif text-sm sm:text-base font-bold text-brand-chocolate truncate">
-                {{ item.name }}
-              </h4>
+              <div class="min-w-0">
+                <h4 class="font-serif text-sm sm:text-base font-bold text-brand-chocolate truncate">
+                  {{ item.name }}
+                </h4>
+                <p v-if="item.variant_name" class="text-xs text-brand-pink font-medium mt-0.5">
+                  Tamaño: {{ item.variant_name }}
+                </p>
+              </div>
               <button
                 type="button"
                 @click="removeItem(item.id)"
-                class="text-stone-400 hover:text-rose-600 transition-colors p-1 rounded-md focus:outline-none"
+                class="text-stone-400 hover:text-rose-600 transition-colors p-1 rounded-md focus:outline-none shrink-0"
                 :title="`Eliminar ${item.name}`"
                 :aria-label="`Eliminar ${item.name}`"
               >

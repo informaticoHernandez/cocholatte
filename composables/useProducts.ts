@@ -153,7 +153,8 @@ export const useProducts = () => {
         .from('products')
         .select(`
           *,
-          category:categories(*)
+          category:categories(*),
+          variants:product_variants(*)
         `)
         .order('sort_order', { ascending: true });
 
@@ -200,7 +201,8 @@ export const useProducts = () => {
         .from('products')
         .select(`
           *,
-          category:categories(*)
+          category:categories(*),
+          variants:product_variants(*)
         `)
         .eq('slug', slug)
         .eq('is_active', true)
@@ -222,7 +224,8 @@ export const useProducts = () => {
         .from('products')
         .select(`
           *,
-          category:categories(*)
+          category:categories(*),
+          variants:product_variants(*)
         `)
         .eq('id', id)
         .maybeSingle();
@@ -234,7 +237,10 @@ export const useProducts = () => {
     }
   };
 
-  const createProduct = async (productData: Omit<Product, 'id' | 'created_at' | 'updated_at' | 'category'>) => {
+  const createProduct = async (
+    productData: Omit<Product, 'id' | 'created_at' | 'updated_at' | 'category' | 'variants'>,
+    variantsData?: Array<{ name: string; price: number; availability: string; is_active: boolean; sort_order: number }>
+  ) => {
     isLoading.value = true;
     try {
       const { data, error: sbError } = await supabase
@@ -244,6 +250,28 @@ export const useProducts = () => {
         .single();
 
       if (sbError) throw sbError;
+
+      // Si tiene variantes, insertarlas vinculadas al producto
+      if (productData.has_variants && variantsData && variantsData.length > 0) {
+        const variantsToInsert = variantsData.map((v, idx) => ({
+          product_id: data.id,
+          name: v.name.trim(),
+          price: Math.max(1, Math.floor(v.price)),
+          availability: v.availability || 'available',
+          is_active: v.is_active !== false,
+          sort_order: v.sort_order ?? idx,
+        }));
+
+        const { error: varError } = await supabase
+          .from('product_variants')
+          .insert(variantsToInsert);
+
+        if (varError) {
+          console.error('Error insertando variantes:', varError);
+          throw varError;
+        }
+      }
+
       await fetchProducts({}, true);
       return { success: true, data };
     } catch (err: any) {
@@ -253,11 +281,15 @@ export const useProducts = () => {
     }
   };
 
-  const updateProduct = async (id: string, productData: Partial<Product>) => {
+  const updateProduct = async (
+    id: string,
+    productData: Partial<Product>,
+    variantsData?: Array<{ id?: string; name: string; price: number; availability: string; is_active: boolean; sort_order: number }>
+  ) => {
     isLoading.value = true;
     try {
-      // Excluir campo joined 'category' para evitar error de columna en Postgres
-      const { category, ...cleanData } = productData as any;
+      // Excluir campos joined para evitar error en Postgres
+      const { category, variants, ...cleanData } = productData as any;
       const { data, error: sbError } = await supabase
         .from('products')
         .update({ ...cleanData, updated_at: new Date().toISOString() })
@@ -266,6 +298,53 @@ export const useProducts = () => {
         .single();
 
       if (sbError) throw sbError;
+
+      // Sincronizar variantes si está en modo has_variants
+      if (productData.has_variants && variantsData !== undefined) {
+        // 1. Obtener variantes existentes en base de datos
+        const { data: existingVariants } = await supabase
+          .from('product_variants')
+          .select('id')
+          .eq('product_id', id);
+
+        const currentIds = (existingVariants || []).map((v: any) => v.id);
+        const incomingIds = variantsData.filter((v) => v.id).map((v) => v.id);
+
+        // 2. Eliminar las que ya no están
+        const toDelete = currentIds.filter((cid: string) => !incomingIds.includes(cid));
+        if (toDelete.length > 0) {
+          await supabase.from('product_variants').delete().in('id', toDelete);
+        }
+
+        // 3. Insertar o actualizar variantes recibidas
+        for (let i = 0; i < variantsData.length; i++) {
+          const v = variantsData[i];
+          const variantPayload = {
+            product_id: id,
+            name: v.name.trim(),
+            price: Math.max(1, Math.floor(v.price)),
+            availability: v.availability || 'available',
+            is_active: v.is_active !== false,
+            sort_order: v.sort_order ?? i,
+            updated_at: new Date().toISOString(),
+          };
+
+          if (v.id) {
+            await supabase
+              .from('product_variants')
+              .update(variantPayload)
+              .eq('id', v.id);
+          } else {
+            await supabase
+              .from('product_variants')
+              .insert([variantPayload]);
+          }
+        }
+      } else if (productData.has_variants === false) {
+        // Si se desactivaron las variantes para volver a producto simple, eliminamos variantes previas
+        await supabase.from('product_variants').delete().eq('product_id', id);
+      }
+
       await fetchProducts({}, true);
       return { success: true, data };
     } catch (err: any) {

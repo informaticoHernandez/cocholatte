@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { ShoppingBag } from 'lucide-vue-next';
 import { useProducts } from '~/composables/useProducts';
 import { useCart } from '~/composables/useCart';
 import { formatCLP } from '~/utils/currency';
+import type { ProductVariant } from '~/types';
 import BaseBadge from '~/components/base/BaseBadge.vue';
 import QuantitySelector from '~/components/base/QuantitySelector.vue';
 import BaseButton from '~/components/base/BaseButton.vue';
@@ -22,12 +23,33 @@ const quantity = ref(1);
 const activeImageIndex = ref(0);
 const modalProduct = ref<any>(null);
 const isModalOpen = ref(false);
+const selectedVariant = ref<ProductVariant | null>(null);
 
 // Si no se encontró de inmediato, intentar refrescar productos
 if (!product.value) {
   await fetchProducts();
   product.value = await getProductBySlug(slug.value);
 }
+
+const activeVariants = computed(() => (product.value?.variants || []).filter((v) => v.is_active));
+const hasVariants = computed(() => !!product.value?.has_variants && activeVariants.value.length > 0);
+
+const initSelectedVariant = () => {
+  if (!hasVariants.value) {
+    selectedVariant.value = null;
+    return;
+  }
+  const firstAvailable = activeVariants.value.find((v) => v.availability !== 'sold_out');
+  selectedVariant.value = firstAvailable || activeVariants.value[0] || null;
+};
+
+watch(
+  () => product.value,
+  () => {
+    initSelectedVariant();
+  },
+  { immediate: true }
+);
 
 // Productos relacionados de la misma categoría
 const relatedProducts = computed(() => {
@@ -37,11 +59,24 @@ const relatedProducts = computed(() => {
     .slice(0, 4);
 });
 
-const isSoldOut = computed(() => product.value?.availability === 'sold_out');
+const currentPrice = computed(() => {
+  if (hasVariants.value && selectedVariant.value) {
+    return selectedVariant.value.price;
+  }
+  return product.value?.price || 0;
+});
+
+const currentAvailability = computed(() => {
+  if (hasVariants.value && selectedVariant.value) {
+    return selectedVariant.value.availability;
+  }
+  return product.value?.availability || 'available';
+});
+
+const isSoldOut = computed(() => currentAvailability.value === 'sold_out');
 
 const totalReferencial = computed(() => {
-  if (!product.value) return 0;
-  return product.value.price * quantity.value;
+  return currentPrice.value * quantity.value;
 });
 
 const images = computed(() => {
@@ -58,7 +93,7 @@ const images = computed(() => {
 
 const handleAddToCart = () => {
   if (!product.value || isSoldOut.value) return;
-  addItem(product.value, quantity.value);
+  addItem(product.value, quantity.value, selectedVariant.value || undefined);
 };
 
 const openRelatedDetail = (p: any) => {
@@ -92,7 +127,7 @@ useHead(() => {
           offers: {
             '@type': 'Offer',
             priceCurrency: 'CLP',
-            price: product.value.price,
+            price: currentPrice.value,
             availability: isSoldOut.value ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
           },
         }),
@@ -135,9 +170,9 @@ useHead(() => {
             />
             <div class="absolute top-4 left-4">
               <BaseBadge
-                :variant="product.availability === 'available' ? 'success' : product.availability === 'made_to_order' ? 'warning' : 'danger'"
+                :variant="currentAvailability === 'available' ? 'success' : currentAvailability === 'made_to_order' ? 'warning' : 'danger'"
               >
-                {{ product.availability === 'available' ? 'Disponible' : product.availability === 'made_to_order' ? 'Por encargo' : 'Agotado' }}
+                {{ currentAvailability === 'available' ? 'Disponible' : currentAvailability === 'made_to_order' ? 'Por encargo' : 'Agotado' }}
               </BaseBadge>
             </div>
           </div>
@@ -168,8 +203,40 @@ useHead(() => {
             </h1>
 
             <p class="font-serif text-3xl font-bold text-brand-pink-dark">
-              {{ formatCLP(product.price) }}
+              {{ formatCLP(currentPrice) }}
             </p>
+
+            <!-- Selector de Variantes de Tamaño si corresponde -->
+            <div v-if="hasVariants" class="space-y-3 pt-3 border-t border-brand-pink-pastel/40">
+              <label class="block text-xs font-semibold text-brand-chocolate uppercase tracking-wider">
+                Selecciona un tamaño
+              </label>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <button
+                  v-for="v in activeVariants"
+                  :key="v.id"
+                  type="button"
+                  @click="selectedVariant = v"
+                  :disabled="v.availability === 'sold_out'"
+                  class="flex flex-col p-3 rounded-2xl border text-left transition-all relative"
+                  :class="[
+                    selectedVariant?.id === v.id
+                      ? 'border-brand-pink bg-brand-pink-pastel/30 ring-2 ring-brand-pink/50'
+                      : v.availability === 'sold_out'
+                      ? 'border-stone-200 bg-stone-50 opacity-50 cursor-not-allowed'
+                      : 'border-stone-200 bg-white hover:border-brand-pink-pastel'
+                  ]"
+                >
+                  <div class="flex items-center justify-between">
+                    <span class="font-medium text-xs text-brand-chocolate">{{ v.name }}</span>
+                    <span v-if="v.availability === 'sold_out'" class="text-[10px] text-rose-500 font-medium">Agotado</span>
+                  </div>
+                  <span class="text-xs font-serif font-bold text-brand-pink-dark mt-1">
+                    {{ formatCLP(v.price) }}
+                  </span>
+                </button>
+              </div>
+            </div>
 
             <div class="prose text-stone-600 leading-relaxed font-light pt-2 border-t border-stone-100">
               <p>{{ product.description }}</p>
@@ -211,7 +278,7 @@ useHead(() => {
           </div>
 
           <div v-else class="rounded-2xl bg-rose-50 p-6 border border-rose-200 text-center">
-            <p class="font-serif text-lg font-bold text-rose-800">Producto agotado temporalmente</p>
+            <p class="font-serif text-lg font-bold text-rose-800">Producto o tamaño agotado temporalmente</p>
             <p class="text-xs text-rose-600 mt-1">Vuelve a consultar pronto o revisa nuestras otras delicias.</p>
           </div>
         </div>

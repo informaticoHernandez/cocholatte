@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
+import { Plus, Trash2 } from 'lucide-vue-next';
 import { useProducts } from '~/composables/useProducts';
 import { useCategories } from '~/composables/useCategories';
 import { useToast } from '~/composables/useToast';
@@ -29,6 +30,7 @@ const form = ref({
   slug: '',
   category_id: '',
   price: 0,
+  has_variants: false,
   description: '',
   image_path: '',
   availability: 'available' as 'available' | 'made_to_order' | 'sold_out',
@@ -36,6 +38,17 @@ const form = ref({
   is_featured: false,
   sort_order: 1,
 });
+
+export interface FormVariant {
+  id?: string;
+  name: string;
+  price: number;
+  availability: 'available' | 'made_to_order' | 'sold_out';
+  is_active: boolean;
+  sort_order: number;
+}
+
+const variants = ref<FormVariant[]>([]);
 
 const selectedFile = ref<File | null>(null);
 const isSubmitting = ref(false);
@@ -51,6 +64,7 @@ onMounted(async () => {
       slug: existing.slug,
       category_id: existing.category_id,
       price: existing.price,
+      has_variants: !!existing.has_variants,
       description: existing.description,
       image_path: existing.image_path || '',
       availability: existing.availability,
@@ -58,6 +72,21 @@ onMounted(async () => {
       is_featured: existing.is_featured,
       sort_order: existing.sort_order,
     };
+
+    if (existing.variants && existing.variants.length > 0) {
+      variants.value = existing.variants.map((v) => ({
+        id: v.id,
+        name: v.name,
+        price: v.price,
+        availability: v.availability,
+        is_active: v.is_active !== false,
+        sort_order: v.sort_order,
+      }));
+    } else if (form.value.has_variants) {
+      variants.value = [
+        { name: 'Estándar', price: existing.price, availability: 'available', is_active: true, sort_order: 1 }
+      ];
+    }
   } else {
     toast.error('Producto no encontrado');
     navigateTo('/admin/productos');
@@ -78,19 +107,68 @@ const availabilityOptions = [
   { label: 'Agotado', value: 'sold_out' },
 ];
 
+const addVariant = () => {
+  variants.value.push({
+    name: '',
+    price: 0,
+    availability: 'available',
+    is_active: true,
+    sort_order: variants.value.length + 1,
+  });
+};
+
+const removeVariant = (index: number) => {
+  if (variants.value.length <= 1) {
+    toast.warning('Debe haber al menos una variante configurada.');
+    return;
+  }
+  variants.value.splice(index, 1);
+};
+
 const validateForm = () => {
   errors.value = {};
   if (!form.value.name.trim()) errors.value.name = 'El nombre es obligatorio.';
   if (!form.value.category_id) errors.value.category_id = 'Debes seleccionar una categoría.';
-  if (!form.value.price || form.value.price <= 0) errors.value.price = 'El precio debe ser un número entero mayor que 0.';
   if (!form.value.description.trim()) errors.value.description = 'La descripción es obligatoria.';
+
+  if (form.value.has_variants) {
+    if (!variants.value || variants.value.length === 0) {
+      errors.value.variants = 'Debes agregar al menos un tamaño o variante.';
+      return false;
+    }
+
+    const seenNames = new Set<string>();
+    for (let i = 0; i < variants.value.length; i++) {
+      const v = variants.value[i];
+      const normalized = v.name.trim().toLowerCase();
+      if (!normalized) {
+        errors.value.variants = `El nombre de la variante #${i + 1} es obligatorio.`;
+        return false;
+      }
+      if (seenNames.has(normalized)) {
+        errors.value.variants = `No puede haber tamaños con nombres duplicados ("${v.name}").`;
+        return false;
+      }
+      seenNames.add(normalized);
+
+      if (!v.price || v.price <= 0) {
+        errors.value.variants = `El precio de la variante "${v.name}" debe ser un número entero mayor que 0.`;
+        return false;
+      }
+    }
+  } else {
+    if (!form.value.price || form.value.price <= 0) {
+      errors.value.price = 'El precio debe ser un número entero mayor que 0.';
+    }
+  }
+
   return Object.keys(errors.value).length === 0;
 };
 
 const handleSave = async () => {
   if (isSubmitting.value) return;
   if (!validateForm()) {
-    toast.error('Revisa los campos obligatorios del formulario.');
+    toast.error(errors.value.variants || 'Revisa los campos obligatorios del formulario.');
     return;
   }
 
@@ -103,18 +181,39 @@ const handleSave = async () => {
       }
     }
 
-    const res = await updateProduct(productId, {
-      name: form.value.name.trim(),
-      slug: form.value.slug || generateSlug(form.value.name),
-      category_id: form.value.category_id,
-      price: Math.round(Number(form.value.price)),
-      description: form.value.description.trim(),
-      image_path: form.value.image_path,
-      availability: form.value.availability,
-      is_active: form.value.is_active,
-      is_featured: form.value.is_featured,
-      sort_order: Number(form.value.sort_order) || 0,
-    });
+    // Calcular menor precio derivado para productos con variantes
+    let calculatedPrice = Math.round(Number(form.value.price)) || 0;
+    if (form.value.has_variants && variants.value.length > 0) {
+      const activeAvail = variants.value.filter(
+        (v) => v.is_active && (v.availability === 'available' || v.availability === 'made_to_order')
+      );
+      if (activeAvail.length > 0) {
+        calculatedPrice = Math.min(...activeAvail.map((v) => Math.round(Number(v.price))));
+      } else {
+        const activeAny = variants.value.filter((v) => v.is_active);
+        calculatedPrice = activeAny.length > 0
+          ? Math.min(...activeAny.map((v) => Math.round(Number(v.price))))
+          : Math.min(...variants.value.map((v) => Math.round(Number(v.price))));
+      }
+    }
+
+    const res = await updateProduct(
+      productId,
+      {
+        name: form.value.name.trim(),
+        slug: form.value.slug || generateSlug(form.value.name),
+        category_id: form.value.category_id,
+        price: calculatedPrice,
+        has_variants: form.value.has_variants,
+        description: form.value.description.trim(),
+        image_path: form.value.image_path,
+        availability: form.value.availability,
+        is_active: form.value.is_active,
+        is_featured: form.value.is_featured,
+        sort_order: Number(form.value.sort_order) || 0,
+      },
+      form.value.has_variants ? variants.value : undefined
+    );
 
     if (res.success) {
       toast.success('Producto actualizado con éxito');
@@ -165,23 +264,9 @@ const handleSave = async () => {
         />
 
         <BaseInput
-          v-model="form.price"
-          type="number"
-          label="Precio en Pesos Chilenos (CLP)"
-          required
-          :error="errors.price"
-        />
-
-        <BaseInput
           v-model="form.slug"
           label="Slug único para URL"
           hint="Modificar con precaución para preservar enlaces existentes."
-        />
-
-        <BaseSelect
-          v-model="form.availability"
-          label="Disponibilidad"
-          :options="availabilityOptions"
         />
 
         <BaseInput
@@ -189,6 +274,130 @@ const handleSave = async () => {
           type="number"
           label="Orden de Visualización"
         />
+
+        <BaseSelect
+          v-model="form.availability"
+          label="Disponibilidad General"
+          :options="availabilityOptions"
+        />
+
+        <!-- Precio CLP (Solo si no tiene variantes) -->
+        <div v-if="!form.has_variants">
+          <BaseInput
+            v-model="form.price"
+            type="number"
+            label="Precio en Pesos Chilenos (CLP)"
+            required
+            :error="errors.price"
+          />
+        </div>
+      </div>
+
+      <!-- Interruptor de Variantes de Tamaño -->
+      <div class="pt-4 border-t border-stone-100">
+        <BaseSwitch
+          v-model="form.has_variants"
+          label="Este producto tiene variantes de tamaño"
+          description="Permite definir múltiples opciones de tamaño (e.g. Mediano, Grande, 10 porciones), cada una con su propio precio y disponibilidad."
+        />
+      </div>
+
+      <!-- Sección Tamaños y Precios (Solo si has_variants = true) -->
+      <div v-if="form.has_variants" class="p-5 rounded-2xl bg-brand-pink-pastel/30 border border-brand-pink-pastel space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-serif text-lg font-bold text-brand-chocolate">Tamaños y precios</h3>
+            <p class="text-xs text-stone-500">Agrega las variantes de tamaño disponibles para este producto.</p>
+          </div>
+          <BaseButton
+            type="button"
+            variant="outline"
+            size="sm"
+            @click="addVariant"
+            class="flex items-center gap-1.5"
+          >
+            <Plus :size="16" />
+            <span>Agregar tamaño</span>
+          </BaseButton>
+        </div>
+
+        <p v-if="errors.variants" class="text-xs text-rose-600 font-medium">
+          {{ errors.variants }}
+        </p>
+
+        <div class="space-y-3">
+          <div
+            v-for="(v, index) in variants"
+            :key="index"
+            class="p-4 rounded-xl bg-white border border-stone-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-3"
+          >
+            <!-- Nombre de Tamaño -->
+            <div class="flex-1 w-full sm:w-auto">
+              <label class="block text-[11px] font-semibold text-stone-500 uppercase tracking-wider mb-1">
+                Nombre del tamaño
+              </label>
+              <input
+                v-model="v.name"
+                type="text"
+                placeholder="Ej: Mediana, 10 porciones, 1 kg"
+                class="w-full px-3 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-brand-pink"
+                required
+              />
+            </div>
+
+            <!-- Precio -->
+            <div class="w-full sm:w-36">
+              <label class="block text-[11px] font-semibold text-stone-500 uppercase tracking-wider mb-1">
+                Precio (CLP)
+              </label>
+              <input
+                v-model.number="v.price"
+                type="number"
+                placeholder="4000"
+                min="1"
+                class="w-full px-3 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-brand-pink"
+                required
+              />
+            </div>
+
+            <!-- Disponibilidad -->
+            <div class="w-full sm:w-36">
+              <label class="block text-[11px] font-semibold text-stone-500 uppercase tracking-wider mb-1">
+                Disponibilidad
+              </label>
+              <select
+                v-model="v.availability"
+                class="w-full px-3 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-brand-pink bg-white"
+              >
+                <option value="available">Disponible</option>
+                <option value="made_to_order">Por encargo</option>
+                <option value="sold_out">Agotado</option>
+              </select>
+            </div>
+
+            <!-- Activo / Inactivo -->
+            <div class="flex items-center gap-2 pt-4 sm:pt-0">
+              <label class="text-xs text-stone-600 flex items-center gap-1 cursor-pointer">
+                <input
+                  v-model="v.is_active"
+                  type="checkbox"
+                  class="rounded text-brand-pink focus:ring-brand-pink"
+                />
+                <span>Activo</span>
+              </label>
+
+              <!-- Botón Eliminar Variante -->
+              <button
+                type="button"
+                @click="removeVariant(index)"
+                class="p-2 text-stone-400 hover:text-rose-600 transition-colors rounded-lg ml-2"
+                title="Eliminar tamaño"
+              >
+                <Trash2 :size="16" />
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <BaseTextarea

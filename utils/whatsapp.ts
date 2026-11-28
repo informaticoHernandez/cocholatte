@@ -59,6 +59,7 @@ export function buildWhatsAppOrderMessage(payload: WhatsAppOrderPayload): string
 
 /**
  * Construye el mensaje estructurado de WhatsApp para pedidos multiproducto desde el carrito
+ * Incluye la línea "Tamaño: [nombre]" cuando el producto posee una variante seleccionada.
  * Sin emojis en el mensaje de acuerdo a los requerimientos.
  */
 export function buildMultiProductOrderMessage(payload: MultiProductOrderPayload): string {
@@ -72,10 +73,15 @@ export function buildMultiProductOrderMessage(payload: MultiProductOrderPayload)
     const subtotal = item.price * qty;
     totalReferencial += subtotal;
 
-    return `${index + 1}. ${item.name}\n` +
-      `Cantidad: ${qty}\n` +
-      `Precio unitario: ${formatCLP(item.price)}\n` +
-      `Subtotal: ${formatCLP(subtotal)}`;
+    let text = `${index + 1}. ${item.name}\n`;
+    if (item.variant_name && item.variant_name.trim().length > 0) {
+      text += `Tamaño: ${item.variant_name.trim()}\n`;
+    }
+    text += `Cantidad: ${qty}\n`;
+    text += `Precio unitario: ${formatCLP(item.price)}\n`;
+    text += `Subtotal: ${formatCLP(subtotal)}`;
+
+    return text;
   }).join('\n\n');
 
   let message = `¡Hola, Cocholatte!\n\n`;

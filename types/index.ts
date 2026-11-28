@@ -8,8 +8,11 @@ export interface WhatsAppOrderPayload {
 }
 
 export interface CartItem {
-  id: string; // product id
+  id: string; // unique item key in cart: either productId or `${productId}__${variantId}`
+  product_id: string;
+  variant_id?: string | null;
   name: string;
+  variant_name?: string | null;
   slug: string;
   price: number;
   quantity: number;

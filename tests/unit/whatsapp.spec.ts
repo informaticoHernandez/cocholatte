@@ -115,6 +115,41 @@ describe('buildMultiProductOrderMessage — Mensaje multiproducto para carrito',
     expect(msg).toContain('¿Podrían confirmarme la disponibilidad y coordinar la entrega?');
   });
 
+  it('incluye la línea de tamaño cuando un producto tiene variante seleccionada', () => {
+    const itemsWithVariants: CartItem[] = [
+      {
+        id: 'p1__v1',
+        product_id: 'p1',
+        variant_id: 'v1',
+        variant_name: 'Mediana (8-10 porciones)',
+        name: 'Hogaza de Masa Madre',
+        slug: 'hogaza-de-masa-madre',
+        price: 4000,
+        quantity: 2,
+        availability: 'available',
+        is_active: true,
+      },
+      {
+        id: 'p2',
+        name: 'Brownie tradicional',
+        slug: 'brownie-tradicional',
+        price: 2500,
+        quantity: 1,
+        availability: 'available',
+        is_active: true,
+      },
+    ];
+
+    const msg = buildMultiProductOrderMessage({
+      items: itemsWithVariants,
+    });
+
+    expect(msg).toContain('1. Hogaza de Masa Madre\nTamaño: Mediana (8-10 porciones)\nCantidad: 2\nPrecio unitario: $4.000\nSubtotal: $8.000');
+    expect(msg).toContain('2. Brownie tradicional\nCantidad: 1\nPrecio unitario: $2.500\nSubtotal: $2.500');
+    expect(msg).not.toContain('2. Brownie tradicional\nTamaño:');
+    expect(msg).toContain('Total referencial: $10.500');
+  });
+
   it('no contiene emojis decorativos en el mensaje', () => {
     const msg = buildMultiProductOrderMessage({
       items: sampleItems,
