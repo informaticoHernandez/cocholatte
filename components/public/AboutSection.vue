@@ -4,6 +4,21 @@ import { useSiteContent } from '~/composables/useSiteContent';
 
 const { contents } = useSiteContent();
 const aboutContent = computed(() => contents.value.about);
+
+const fitClass = computed(() => {
+  return aboutContent.value?.additional_data?.image_fit === 'contain' ? 'object-contain' : 'object-cover';
+});
+
+const positionClass = computed(() => {
+  const pos = aboutContent.value?.additional_data?.image_position;
+  switch (pos) {
+    case 'top': return 'object-top';
+    case 'bottom': return 'object-bottom';
+    case 'left': return 'object-left';
+    case 'right': return 'object-right';
+    default: return 'object-center';
+  }
+});
 </script>
 
 <template>
@@ -18,9 +33,10 @@ const aboutContent = computed(() => contents.value.about);
             <img
               :src="aboutContent?.image_path || '/images/about-pastry.svg'"
               alt="Sobre nosotros — Cocholatte Repostero"
-              class="w-full h-full object-cover"
+              class="w-full h-full"
+              :class="[fitClass, positionClass]"
             />
-            <div class="absolute inset-0 bg-gradient-to-t from-brand-chocolate/40 via-transparent to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-brand-chocolate/60 via-brand-chocolate/20 to-transparent"></div>
             
             <div class="absolute bottom-6 left-6 right-6 text-white text-left">
               <p class="font-serif text-lg font-bold">Pastelería con Historia</p>

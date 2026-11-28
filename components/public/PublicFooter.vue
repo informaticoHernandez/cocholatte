@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useSiteSettings } from '~/composables/useSiteSettings';
 
-const { settings } = useSiteSettings();
+const { settings, siteLogo } = useSiteSettings();
 const currentYear = new Date().getFullYear();
 </script>
 
@@ -12,9 +12,9 @@ const currentYear = new Date().getFullYear();
         <!-- Logo y Resumen -->
         <div class="space-y-4 md:col-span-2">
           <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-full bg-brand-pink p-1 overflow-hidden shadow-soft">
+            <div class="w-12 h-12 rounded-full bg-brand-pink p-1 overflow-hidden shadow-soft flex items-center justify-center">
               <img
-                src="/images/logo-cocholatte.svg"
+                :src="siteLogo"
                 alt="Cocholatte"
                 class="w-full h-full object-contain"
               />

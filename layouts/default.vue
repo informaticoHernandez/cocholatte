@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onMounted } from 'vue';
 import PublicHeader from '~/components/public/PublicHeader.vue';
 import PublicFooter from '~/components/public/PublicFooter.vue';
 import WhatsAppButton from '~/components/base/WhatsAppButton.vue';
@@ -6,10 +7,38 @@ import BaseToast from '~/components/base/BaseToast.vue';
 import CartDrawer from '~/components/public/CartDrawer.vue';
 import { useSiteSettings } from '~/composables/useSiteSettings';
 
-const { settings, fetchSettings } = useSiteSettings();
+const { settings, fetchSettings, siteFavicon, siteSeoImage } = useSiteSettings();
 
 onMounted(async () => {
   await fetchSettings();
+});
+
+// Metadatos reactivos de Favicon y Open Graph (SSR + Client)
+useHead(() => {
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const seoImg = siteSeoImage.value;
+  const absoluteSeoImg = seoImg.startsWith('http')
+    ? seoImg
+    : `${origin}${seoImg.startsWith('/') ? '' : '/'}${seoImg}`;
+
+  return {
+    link: [
+      {
+        rel: 'icon',
+        href: siteFavicon.value,
+      },
+    ],
+    meta: [
+      {
+        property: 'og:image',
+        content: absoluteSeoImg,
+      },
+      {
+        name: 'twitter:image',
+        content: absoluteSeoImg,
+      },
+    ],
+  };
 });
 </script>
 

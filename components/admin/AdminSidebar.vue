@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
+import { useSiteSettings } from '~/composables/useSiteSettings';
 
 interface Props {
   isOpen: boolean;
@@ -12,6 +13,7 @@ const emit = defineEmits<{
 }>();
 
 const route = useRoute();
+const { siteLogo } = useSiteSettings();
 
 const links = [
   { label: 'Inicio', path: '/admin', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
@@ -46,8 +48,8 @@ const isActive = (path: string) => {
       <div>
         <!-- Logo Header -->
         <div class="h-20 flex items-center gap-3 px-6 border-b border-stone-100">
-          <div class="w-10 h-10 rounded-full bg-brand-pink p-1 overflow-hidden shadow-soft">
-            <img src="/images/logo-cocholatte.svg" alt="Cocholatte" class="w-full h-full object-contain" />
+          <div class="w-10 h-10 rounded-full bg-brand-pink p-1 overflow-hidden shadow-soft flex items-center justify-center">
+            <img :src="siteLogo" alt="Cocholatte" class="w-full h-full object-contain" />
           </div>
           <div>
             <h2 class="font-serif text-lg font-bold text-brand-chocolate">Cocholatte</h2>

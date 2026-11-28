@@ -1,8 +1,8 @@
 # Estado de la Implementación — Cocholatte Repostero
 
 ## 1. Módulos Implementados al 100%
-- [x] **Identidad Visual & Logo:** Logo original incorporado fielmente en SVG vectorial (`public/images/logo-cocholatte.svg`) y favicon (`public/favicon.svg`), paleta cromática extraída (`#F274AB`, `#FCE4EF`, `#FFF8F2`, `#49302A`).
-- [x] **Design System:** 16 componentes base (`BaseButton`, `BaseInput`, `BaseSelect`, `BaseTextarea`, `BaseModal`, `BaseDrawer`, `BaseSwitch`, `BaseBadge`, `BaseLoader`, `BaseSkeleton`, `BaseEmptyState`, `BaseConfirmDialog`, `BaseToast`, `ImageUploader`, `QuantitySelector`, `WhatsAppButton`).
+- [x] **Identidad Visual & Logo:** Logo original incorporado fielmente en SVG vectorial (`public/images/logo-cocholatte.svg`) y favicon (`public/favicon.svg`), paleta cromática extraída (`#F274AB`, `#FCE4EF`, `#FFF8F2`, `#49302A`). Gestión dinámica de logo, favicon e imagen Open Graph desde el panel de administración con subida segura a Supabase Storage y fallback a recursos predeterminados.
+- [x] **Design System:** 17 componentes base (`BaseButton`, `BaseInput`, `BaseSelect`, `BaseTextarea`, `BaseModal`, `BaseDrawer`, `BaseSwitch`, `BaseBadge`, `BaseLoader`, `BaseSkeleton`, `BaseEmptyState`, `BaseConfirmDialog`, `BaseToast`, `ImageUploader`, `QuantitySelector`, `WhatsAppButton`, `AdminImageField`).
 - [x] **Sitio Público:**
   - Header responsive con logo, navegación, acceso al carrito con contador dinámico y menú móvil.
   - Hero editorial con textos editables y composición de repostería boutique.
@@ -32,12 +32,12 @@
   - CRUD completo de productos con auto-slug, precios en CLP, switches y confirmación de borrado.
   - Gestión opcional de variantes de tamaño y precio en creación (`/admin/productos/nuevo`) y edición (`/admin/productos/[id]`): interruptor reactivo, adición y remoción dinámica de variantes con iconos Lucide (`Plus`, `Trash2`), ordenamiento, disponibilidad individual y sincronización automática del precio base (`MIN(price)`).
   - CRUD de categorías con validación de no eliminación si existen productos vinculados.
-  - "Mi Sitio Web": edición visual de Portada, Sobre Nosotros, Pedidos y Contacto.
+  - "Mi Sitio Web": edición visual organizada en 5 pestañas (Identidad Visual, Portada, Nosotros, Pedidos y Entregas, Contacto) con carga de imágenes a Supabase Storage (`site`), vista previa en tiempo real, opciones de ajuste (`cover`/`contain`) y encuadre (`center`, `top`, `bottom`, `left`, `right`), y restauración de predeterminados.
   - Configuración general: teléfono de WhatsApp, redes sociales, horarios y SEO.
 - [x] **Persistencia & Seguridad:**
-  - Migración SQL completa con tablas base y migración incremental `20261127000000_product_variants.sql` para variantes de productos con triggers para `updated_at`, sincronización de precio mínimo y constraints.
-  - Políticas RLS para lectura pública de variantes activas y mutación estricta de administradores, con GRANTs explícitos para roles `anon` y `authenticated`.
+  - Migración SQL completa con tablas base, migración `20261127000000_product_variants.sql` para variantes y `20261128000000_site_branding_and_images.sql` para identidad visual, logos y almacenamiento en bucket `site`.
+  - Políticas RLS para lectura pública de variantes y contenidos activos, mutación estricta de administradores, con GRANTs explícitos para roles `anon` y `authenticated`.
   - Configuración de buckets y políticas de Supabase Storage.
   - Datos de demostración (seed) con 8 delicias artesanales y 6 categorías.
 - [x] **Calidad y Pruebas:**
-  - 30 pruebas unitarias automatizadas con Vitest cubriendo formateo CLP, WhatsApp (individual, multiproducto y con variantes de tamaño), slugs, productos y categorías.
+  - 35 pruebas unitarias automatizadas con Vitest cubriendo formateo CLP, WhatsApp (individual, multiproducto y con variantes de tamaño), slugs, productos, categorías y resolución de identidad visual/imágenes con fallback.

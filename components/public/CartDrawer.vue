@@ -32,6 +32,11 @@ const toast = useToast();
 
 const isConfirmClearOpen = ref(false);
 
+const handleConfirmClear = () => {
+  clearCart();
+  isConfirmClearOpen.value = false;
+};
+
 const handleWhatsAppCheckout = async () => {
   if (isEmpty.value) {
     toast.warning('Tu carrito está vacío.');
@@ -230,7 +235,7 @@ const handleWhatsAppCheckout = async () => {
       confirm-text="Sí, vaciar"
       cancel-text="Cancelar"
       variant="danger"
-      @confirm="clearCart"
+      @confirm="handleConfirmClear"
     />
   </BaseDrawer>
 </template>

@@ -5,7 +5,7 @@ import { useSiteSettings } from '~/composables/useSiteSettings';
 import { useCart } from '~/composables/useCart';
 import WhatsAppButton from '~/components/base/WhatsAppButton.vue';
 
-const { settings } = useSiteSettings();
+const { settings, siteLogo } = useSiteSettings();
 const { totalItemsCount, openCart, lastAddedId } = useCart();
 
 const isMobileMenuOpen = ref(false);
@@ -25,9 +25,9 @@ const closeMobileMenu = () => {
       <div class="flex items-center justify-between h-20">
         <!-- Logo Cocholatte -->
         <NuxtLink to="/" class="flex items-center gap-3 group" @click="closeMobileMenu">
-          <div class="relative w-14 h-14 rounded-full p-1 bg-brand-pink-pastel border border-brand-pink/30 shadow-soft group-hover:scale-105 transition-transform overflow-hidden">
+          <div class="relative w-14 h-14 rounded-full p-1 bg-brand-pink-pastel border border-brand-pink/30 shadow-soft group-hover:scale-105 transition-transform overflow-hidden flex items-center justify-center">
             <img
-              src="/images/logo-cocholatte.svg"
+              :src="siteLogo"
               alt="Cocholatte Repostero"
               class="w-full h-full object-contain"
             />

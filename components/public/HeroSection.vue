@@ -1,10 +1,25 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { computed } from 'vue';
 import { useSiteContent } from '~/composables/useSiteContent';
 import BaseButton from '~/components/base/BaseButton.vue';
 
 const { contents } = useSiteContent();
 const heroContent = computed(() => contents.value.hero);
+
+const fitClass = computed(() => {
+  return heroContent.value?.additional_data?.image_fit === 'contain' ? 'object-contain' : 'object-cover';
+});
+
+const positionClass = computed(() => {
+  const pos = heroContent.value?.additional_data?.image_position;
+  switch (pos) {
+    case 'top': return 'object-top';
+    case 'bottom': return 'object-bottom';
+    case 'left': return 'object-left';
+    case 'right': return 'object-right';
+    default: return 'object-center';
+  }
+});
 
 const scrollToProducts = () => {
   const el = document.getElementById('productos');
@@ -83,7 +98,8 @@ const scrollToProducts = () => {
               <img
                 :src="heroContent?.image_path || '/images/hero-pastry.svg'"
                 alt="Repostería fina artesanal Cocholatte"
-                class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700"
+                class="w-full h-full transform hover:scale-105 transition-transform duration-700"
+                :class="[fitClass, positionClass]"
               />
             </div>
 

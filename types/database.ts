@@ -70,6 +70,8 @@ export interface SiteSettings {
   seo_title: string | null;
   seo_description: string | null;
   seo_image_path: string | null;
+  logo_path?: string | null;
+  favicon_path?: string | null;
   updated_at: string;
 }
 

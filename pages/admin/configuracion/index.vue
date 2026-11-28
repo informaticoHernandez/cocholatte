@@ -11,7 +11,7 @@ definePageMeta({
   middleware: 'admin-auth',
 });
 
-const { settings, fetchSettings, updateSettings } = useSiteSettings();
+const { settings, fetchSettings, updateSettings, siteLogo } = useSiteSettings();
 const toast = useToast();
 
 const form = ref({
@@ -73,17 +73,24 @@ const handleSave = async () => {
       </p>
     </div>
 
-    <!-- Aviso sobre Logo Fijo Obligatorio -->
-    <div class="rounded-3xl bg-brand-pink-pastel/60 p-5 border border-brand-pink-pastel flex items-center gap-4">
-      <div class="w-12 h-12 rounded-full bg-brand-pink p-1 flex-shrink-0 overflow-hidden shadow-soft">
-        <img src="/images/logo-cocholatte.svg" alt="Logo Cocholatte" class="w-full h-full object-contain" />
+    <!-- Enlace a Identidad Visual -->
+    <div class="rounded-3xl bg-brand-pink-pastel/60 p-5 border border-brand-pink-pastel flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-full bg-brand-pink p-1 flex-shrink-0 overflow-hidden shadow-soft flex items-center justify-center">
+          <img :src="siteLogo" alt="Logo Cocholatte" class="w-full h-full object-contain" />
+        </div>
+        <div>
+          <p class="text-xs font-bold text-brand-chocolate">Identidad visual y logotipo</p>
+          <p class="text-xs text-stone-600 font-light mt-0.5">
+            Puedes cambiar el logo, favicon e imagen para redes sociales desde la sección "Mi Sitio Web".
+          </p>
+        </div>
       </div>
-      <div>
-        <p class="text-xs font-bold text-brand-chocolate">Identidad visual oficial protegida</p>
-        <p class="text-xs text-stone-600 font-light mt-0.5">
-          El logo oficial de Cocholatte es un recurso fijo de marca y está protegido contra modificaciones accidentales.
-        </p>
-      </div>
+      <NuxtLink to="/admin/contenido">
+        <BaseButton variant="outline" size="sm">
+          Gestionar Logo e Imágenes
+        </BaseButton>
+      </NuxtLink>
     </div>
 
     <!-- Formulario de Configuración -->

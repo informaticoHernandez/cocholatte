@@ -1,9 +1,16 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { Clock, MapPin, Mail } from 'lucide-vue-next';
 import { useSiteSettings } from '~/composables/useSiteSettings';
+import { useSiteContent } from '~/composables/useSiteContent';
 import WhatsAppButton from '~/components/base/WhatsAppButton.vue';
 
-const { settings } = useSiteSettings();
+const { settings, siteLogo } = useSiteSettings();
+const { contents } = useSiteContent();
+
+const contactImage = computed(() => {
+  return contents.value.contact?.image_path || siteLogo.value;
+});
 </script>
 
 <template>
@@ -78,17 +85,21 @@ const { settings } = useSiteSettings();
         <!-- Tarjeta Visual del Logo y Pastelería -->
         <div class="lg:col-span-6 flex justify-center">
           <div class="relative w-full max-w-sm rounded-3xl bg-brand-pink-pastel/40 p-8 border border-brand-pink-pastel text-center shadow-soft">
-            <div class="mx-auto w-24 h-24 rounded-full bg-brand-pink p-2 shadow-soft mb-6">
+            <div class="mx-auto w-24 h-24 rounded-full bg-brand-pink p-2 shadow-soft mb-6 flex items-center justify-center overflow-hidden">
               <img
-                src="/images/logo-cocholatte.svg"
+                :src="contactImage"
                 alt="Cocholatte Repostero"
                 class="w-full h-full object-contain"
               />
             </div>
-            <h3 class="font-serif text-xl font-bold text-brand-chocolate">Cocholatte Repostero</h3>
-            <p class="text-xs text-brand-pink-dark font-medium mt-1">Horneado artesanal con amor</p>
+            <h3 class="font-serif text-xl font-bold text-brand-chocolate">
+              {{ contents.contact?.title || 'Cocholatte Repostero' }}
+            </h3>
+            <p class="text-xs text-brand-pink-dark font-medium mt-1">
+              {{ contents.contact?.subtitle || 'Horneado artesanal con amor' }}
+            </p>
             <p class="text-xs text-stone-500 mt-4 leading-relaxed font-light">
-              Cada pedido se prepara con dedicación exclusiva. Agradecemos coordinar con anticipación para ofrecerte la mejor experiencia dulce.
+              {{ contents.contact?.description || 'Cada pedido se prepara con dedicación exclusiva. Agradecemos coordinar con anticipación para ofrecerte la mejor experiencia dulce.' }}
             </p>
           </div>
         </div>
