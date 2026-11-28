@@ -3,6 +3,7 @@ import PublicHeader from '~/components/public/PublicHeader.vue';
 import PublicFooter from '~/components/public/PublicFooter.vue';
 import WhatsAppButton from '~/components/base/WhatsAppButton.vue';
 import BaseToast from '~/components/base/BaseToast.vue';
+import CartDrawer from '~/components/public/CartDrawer.vue';
 import { useSiteSettings } from '~/composables/useSiteSettings';
 
 const { settings, fetchSettings } = useSiteSettings();
@@ -24,6 +25,9 @@ onMounted(async () => {
 
     <!-- Footer -->
     <PublicFooter />
+
+    <!-- Drawer del Carrito de Compras -->
+    <CartDrawer />
 
     <!-- Botón Flotante de WhatsApp para toda la navegación pública -->
     <WhatsAppButton

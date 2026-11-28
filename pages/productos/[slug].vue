@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useRoute } from 'vue-router';
+import { ShoppingBag } from 'lucide-vue-next';
 import { useProducts } from '~/composables/useProducts';
-import { useSiteSettings } from '~/composables/useSiteSettings';
+import { useCart } from '~/composables/useCart';
 import { formatCLP } from '~/utils/currency';
-import { buildWhatsAppOrderMessage, getWhatsAppLink } from '~/utils/whatsapp';
 import BaseBadge from '~/components/base/BaseBadge.vue';
 import QuantitySelector from '~/components/base/QuantitySelector.vue';
-import BaseTextarea from '~/components/base/BaseTextarea.vue';
 import BaseButton from '~/components/base/BaseButton.vue';
 import ProductCard from '~/components/public/ProductCard.vue';
 import ProductDetailModal from '~/components/public/ProductDetailModal.vue';
@@ -16,11 +15,10 @@ const route = useRoute();
 const slug = computed(() => route.params.slug as string);
 
 const { getProductBySlug, products, fetchProducts } = useProducts();
-const { settings } = useSiteSettings();
+const { addItem } = useCart();
 
 const product = ref(await getProductBySlug(slug.value));
 const quantity = ref(1);
-const notes = ref('');
 const activeImageIndex = ref(0);
 const modalProduct = ref<any>(null);
 const isModalOpen = ref(false);
@@ -58,21 +56,9 @@ const images = computed(() => {
   return list.length > 0 ? list : ['/images/seed/torta-chocolate.svg'];
 });
 
-const waLink = computed(() => {
-  if (!product.value || isSoldOut.value) return '';
-  const message = buildWhatsAppOrderMessage({
-    productName: product.value.name,
-    quantity: quantity.value,
-    unitPrice: product.value.price,
-    notes: notes.value,
-  });
-  return getWhatsAppLink(settings.value.whatsapp_number, message);
-});
-
-const openWhatsApp = () => {
-  if (waLink.value) {
-    window.open(waLink.value, '_blank', 'noopener,noreferrer');
-  }
+const handleAddToCart = () => {
+  if (!product.value || isSoldOut.value) return;
+  addItem(product.value, quantity.value);
 };
 
 const openRelatedDetail = (p: any) => {
@@ -190,7 +176,7 @@ useHead(() => {
             </div>
           </div>
 
-          <!-- Selector de Cantidad y Pedido -->
+          <!-- Selector de Cantidad y Botón de Carrito -->
           <div v-if="!isSoldOut" class="space-y-6 pt-6 border-t border-stone-100">
             <div class="flex items-center justify-between">
               <div>
@@ -200,35 +186,27 @@ useHead(() => {
               <QuantitySelector v-model="quantity" :min="1" :max="99" />
             </div>
 
-            <BaseTextarea
-              v-model="notes"
-              label="Observaciones o dedicatoria (opcional)"
-              placeholder="Ej: Es para un cumpleaños, mensaje especial en la tarjeta o entrega con dedicatoria..."
-              :rows="3"
-            />
-
-            <!-- Caja de Total Referencial -->
+            <!-- Caja de Subtotal -->
             <div class="rounded-2xl bg-brand-pink-pastel/50 p-5 border border-brand-pink-pastel flex items-center justify-between">
               <div>
-                <span class="block text-xs font-semibold uppercase tracking-wider text-brand-chocolate">Total referencial</span>
-                <span class="text-[11px] text-stone-500">El pago se coordina directamente por WhatsApp</span>
+                <span class="block text-xs font-semibold uppercase tracking-wider text-brand-chocolate">Subtotal</span>
+                <span class="text-[11px] text-stone-500">{{ quantity }} {{ quantity === 1 ? 'unidad' : 'unidades' }}</span>
               </div>
               <span class="font-serif text-3xl font-bold text-brand-chocolate">
                 {{ formatCLP(totalReferencial) }}
               </span>
             </div>
 
-            <!-- Botón WhatsApp -->
+            <!-- Botón Agregar al Carrito -->
             <BaseButton
               variant="primary"
               size="lg"
               block
-              @click="openWhatsApp"
+              @click="handleAddToCart"
+              class="flex items-center justify-center gap-2"
             >
-              <svg class="h-5 w-5 fill-current mr-2" viewBox="0 0 24 24">
-                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
-              </svg>
-              Pedir por WhatsApp ({{ formatCLP(totalReferencial) }})
+              <ShoppingBag :size="20" :stroke-width="1.8" />
+              <span>Agregar al carrito ({{ formatCLP(totalReferencial) }})</span>
             </BaseButton>
           </div>
 

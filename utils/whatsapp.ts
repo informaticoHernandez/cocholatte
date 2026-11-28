@@ -1,5 +1,5 @@
 import { formatCLP } from './currency';
-import type { WhatsAppOrderPayload } from '~/types';
+import type { WhatsAppOrderPayload, MultiProductOrderPayload } from '~/types';
 
 /**
  * Normaliza y valida un número de teléfono móvil para Chile
@@ -41,7 +41,7 @@ export function buildWhatsAppOrderMessage(payload: WhatsAppOrderPayload): string
   const unitFormatted = formatCLP(payload.unitPrice);
   const totalFormatted = formatCLP(payload.unitPrice * qty);
 
-  let message = `¡Hola, Cocholatte! 🍰\n\n`;
+  let message = `¡Hola, Cocholatte!\n\n`;
   message += `Me gustaría realizar el siguiente pedido:\n\n`;
   message += `Producto: ${payload.productName}\n`;
   message += `Cantidad: ${qty}\n`;
@@ -52,7 +52,42 @@ export function buildWhatsAppOrderMessage(payload: WhatsAppOrderPayload): string
     message += `\nObservaciones: ${payload.notes.trim()}\n`;
   }
 
-  message += `\n¿Tienen disponibilidad?`;
+  message += `\n¿Podrían confirmarme la disponibilidad y coordinar la entrega?`;
+
+  return message;
+}
+
+/**
+ * Construye el mensaje estructurado de WhatsApp para pedidos multiproducto desde el carrito
+ * Sin emojis en el mensaje de acuerdo a los requerimientos.
+ */
+export function buildMultiProductOrderMessage(payload: MultiProductOrderPayload): string {
+  if (!payload.items || payload.items.length === 0) {
+    return '';
+  }
+
+  let totalReferencial = 0;
+  const itemsText = payload.items.map((item, index) => {
+    const qty = Math.max(1, Math.floor(item.quantity));
+    const subtotal = item.price * qty;
+    totalReferencial += subtotal;
+
+    return `${index + 1}. ${item.name}\n` +
+      `Cantidad: ${qty}\n` +
+      `Precio unitario: ${formatCLP(item.price)}\n` +
+      `Subtotal: ${formatCLP(subtotal)}`;
+  }).join('\n\n');
+
+  let message = `¡Hola, Cocholatte!\n\n`;
+  message += `Me gustaría realizar el siguiente pedido:\n\n`;
+  message += `${itemsText}\n\n`;
+  message += `Total referencial: ${formatCLP(totalReferencial)}\n`;
+
+  if (payload.notes && payload.notes.trim().length > 0) {
+    message += `\nObservaciones:\n${payload.notes.trim()}\n`;
+  }
+
+  message += `\n¿Podrían confirmarme la disponibilidad y coordinar la entrega?`;
 
   return message;
 }

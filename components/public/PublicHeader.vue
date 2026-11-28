@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { ShoppingBag } from 'lucide-vue-next';
 import { useSiteSettings } from '~/composables/useSiteSettings';
+import { useCart } from '~/composables/useCart';
 import WhatsAppButton from '~/components/base/WhatsAppButton.vue';
 
 const { settings } = useSiteSettings();
+const { totalItemsCount, openCart, lastAddedId } = useCart();
+
 const isMobileMenuOpen = ref(false);
 
 const toggleMobileMenu = () => {
@@ -54,15 +58,54 @@ const closeMobileMenu = () => {
           </NuxtLink>
         </nav>
 
-        <!-- Botón WhatsApp Desktop -->
+        <!-- Acciones Desktop: Carrito + WhatsApp -->
         <div class="hidden md:flex items-center gap-4">
+          <!-- Botón Carrito de Compras -->
+          <button
+            type="button"
+            @click="openCart"
+            class="relative flex items-center gap-2 px-4 py-2.5 rounded-full border border-brand-pink-pastel bg-white/80 hover:bg-brand-pink-pastel/60 text-brand-chocolate transition-all hover:scale-105 focus:outline-none focus:ring-2 focus:ring-brand-pink shadow-soft active:scale-95"
+            :class="{ 'animate-bounce': !!lastAddedId }"
+            aria-label="Abrir carrito de compras"
+          >
+            <div class="relative flex items-center justify-center">
+              <ShoppingBag :size="20" class="text-brand-pink" :stroke-width="1.8" />
+              <span
+                v-if="totalItemsCount > 0"
+                class="absolute -top-2.5 -right-3 min-w-[20px] h-5 px-1 rounded-full bg-brand-pink text-white text-[11px] font-bold flex items-center justify-center shadow-sm transition-transform duration-300"
+                :class="{ 'scale-125': !!lastAddedId }"
+              >
+                {{ totalItemsCount }}
+              </span>
+            </div>
+            <span class="text-xs font-semibold text-brand-chocolate">Mi pedido</span>
+          </button>
+
           <WhatsAppButton :phone="settings.whatsapp_number">
             Pedir por WhatsApp
           </WhatsAppButton>
         </div>
 
-        <!-- Botón Menú Hamburguesa Móvil -->
-        <div class="flex md:hidden items-center">
+        <!-- Acciones Móvil: Carrito + Botón Menú Hamburguesa -->
+        <div class="flex md:hidden items-center gap-2">
+          <!-- Botón Carrito Móvil -->
+          <button
+            type="button"
+            @click="openCart"
+            class="relative p-2.5 rounded-2xl text-brand-chocolate hover:bg-brand-pink-pastel/60 focus:outline-none focus:ring-2 focus:ring-brand-pink transition-colors"
+            :class="{ 'scale-110': !!lastAddedId }"
+            aria-label="Abrir carrito de compras"
+          >
+            <ShoppingBag :size="22" class="text-brand-pink" :stroke-width="1.8" />
+            <span
+              v-if="totalItemsCount > 0"
+              class="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-pink text-white text-[10px] font-bold flex items-center justify-center shadow-sm"
+            >
+              {{ totalItemsCount }}
+            </span>
+          </button>
+
+          <!-- Menú Hamburguesa -->
           <button
             type="button"
             @click="toggleMobileMenu"

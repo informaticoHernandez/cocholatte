@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { ShoppingBag } from 'lucide-vue-next';
 import type { Product } from '~/types';
 import { formatCLP } from '~/utils/currency';
+import { useCart } from '~/composables/useCart';
 import BaseBadge from '~/components/base/BaseBadge.vue';
 import BaseButton from '~/components/base/BaseButton.vue';
 
@@ -14,6 +16,8 @@ const props = defineProps<Props>();
 const emit = defineEmits<{
   (e: 'open-detail', product: Product): void;
 }>();
+
+const { addItem, lastAddedId } = useCart();
 
 const availabilityBadge = computed(() => {
   switch (props.product.availability) {
@@ -29,6 +33,12 @@ const availabilityBadge = computed(() => {
 });
 
 const isSoldOut = computed(() => props.product.availability === 'sold_out');
+
+const handleAddToCart = (e: MouseEvent) => {
+  e.stopPropagation();
+  if (isSoldOut.value) return;
+  addItem(props.product, 1);
+};
 </script>
 
 <template>
@@ -93,7 +103,7 @@ const isSoldOut = computed(() => props.product.availability === 'sold_out');
       </div>
 
       <!-- Precio y Acción -->
-      <div class="mt-4 flex items-center justify-between pt-3 border-t border-brand-pink-pastel/40">
+      <div class="mt-4 flex items-center justify-between gap-2 pt-3 border-t border-brand-pink-pastel/40">
         <div>
           <span class="text-[10px] uppercase tracking-wider text-stone-400 block font-medium">Precio</span>
           <span class="font-serif text-lg sm:text-xl font-bold text-brand-chocolate">
@@ -105,9 +115,12 @@ const isSoldOut = computed(() => props.product.availability === 'sold_out');
           variant="outline"
           size="sm"
           :disabled="isSoldOut"
-          @click="emit('open-detail', product)"
+          @click="handleAddToCart"
+          class="inline-flex items-center gap-1.5 transition-transform active:scale-95"
+          :class="{ 'ring-2 ring-brand-pink scale-105': lastAddedId === product.id }"
         >
-          {{ isSoldOut ? 'Agotado' : 'Pedir' }}
+          <ShoppingBag :size="16" class="text-brand-pink shrink-0" :stroke-width="1.8" />
+          <span>{{ isSoldOut ? 'Agotado' : 'Agregar' }}</span>
         </BaseButton>
       </div>
     </div>

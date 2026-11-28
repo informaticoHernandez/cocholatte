@@ -33,5 +33,5 @@ cocholatte app/
 
 ## 2. Flujo de Datos
 - **Público:** Nuxt SSR / Client consulta Supabase con anon key. Las políticas RLS restringen la lectura únicamente a registros con `is_active = true`.
-- **WhatsApp:** El cliente selecciona cantidad y observaciones en el componente `ProductDetailModal` o en `/productos/[slug]`. Se computa el total referencial y se genera el enlace `https://wa.me/569...` con `encodeURIComponent`.
+- **Carrito de compras & WhatsApp:** El cliente agrega productos al carrito mediante el composable `useCart` (con estado compartido reactivo y sincronización segura con `localStorage` en cliente). Desde el drawer `CartDrawer.vue` se modifican cantidades, se ingresan observaciones generales y se valida en tiempo real la disponibilidad y precio de los productos contra Supabase antes de abrir WhatsApp. Se genera un único mensaje multiproducto estructurado vía `buildMultiProductOrderMessage` y enlace Click-to-Chat `https://wa.me/569...` con `encodeURIComponent`.
 - **Administración:** Supabase Auth gestiona la sesión. El middleware y composable `useAdminAuth` verifican en la tabla `admin_users` que el usuario tenga rol `admin` o `superadmin` antes de conceder acceso al dashboard.

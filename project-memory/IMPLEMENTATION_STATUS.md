@@ -4,19 +4,25 @@
 - [x] **Identidad Visual & Logo:** Logo original incorporado fielmente en SVG vectorial (`public/images/logo-cocholatte.svg`) y favicon (`public/favicon.svg`), paleta cromática extraída (`#F274AB`, `#FCE4EF`, `#FFF8F2`, `#49302A`).
 - [x] **Design System:** 16 componentes base (`BaseButton`, `BaseInput`, `BaseSelect`, `BaseTextarea`, `BaseModal`, `BaseDrawer`, `BaseSwitch`, `BaseBadge`, `BaseLoader`, `BaseSkeleton`, `BaseEmptyState`, `BaseConfirmDialog`, `BaseToast`, `ImageUploader`, `QuantitySelector`, `WhatsAppButton`).
 - [x] **Sitio Público:**
-  - Header responsive con logo, navegación y menú móvil.
+  - Header responsive con logo, navegación, acceso al carrito con contador dinámico y menú móvil.
   - Hero editorial con textos editables y composición de repostería boutique.
   - Filtro dinámico de categorías por chips (con opción "Todos" y exclusión de categorías vacías).
   - Sección de productos destacados.
   - Catálogo completo con buscador por nombre, estados de carga y grilla adaptable.
-  - Detalle de producto en modal/drawer con galería, selector de cantidad y observaciones.
-  - Ficha individual de producto en `/productos/[slug]` con metadatos SEO y Schema.org.
+  - Botón "Agregar al carrito" en tarjetas con microanimación, feedback toast y prevención para productos agotados.
+  - Detalle de producto en modal/drawer con galería, selector de cantidad y botón para incorporar al carrito.
+  - Ficha individual de producto en `/productos/[slug]` adaptada al flujo de agregar al carrito con metadatos SEO y Schema.org.
+  - Drawer de carrito de compras (`CartDrawer.vue`) con listado de productos, edición de cantidades, eliminación individual, vaciado con confirmación, observaciones generales y botón sticky en móvil y desktop.
   - Sección Sobre Nosotros editable.
-  - Sección Información de Pedidos y Entregas.
-  - Sección Contacto y Horarios.
+  - Sección Información de Pedidos y Entregas con iconografía Lucide.
+  - Sección Contacto y Horarios con iconografía Lucide.
   - Footer con año dinámico y enlace discreto a administración.
   - Botón flotante de WhatsApp accesible en toda la navegación.
-- [x] **Integración con WhatsApp:** Click to Chat con mensaje pre-estructurado codificado, formato chileno (`569XXXXXXXX`), precio unitario y total referencial en CLP.
+- [x] **Flujo de Carrito y WhatsApp:**
+  - Carrito centralizado en `useCart.ts` mediante `useState` de Nuxt y persistencia en `localStorage` compatible con SSR (sin hidratación errónea).
+  - Validación previa al envío contra Supabase para detectar productos descontinuados, agotados o cambios de precio.
+  - Generación de mensaje consolidado multiproducto en `utils/whatsapp.ts` sin emojis, con totales referenciales y observaciones.
+  - Click to Chat con mensaje pre-estructurado codificado, formato chileno (`569XXXXXXXX`), precio unitario y total referencial en CLP.
 - [x] **Panel de Administración (`/admin`):**
   - Autenticación con Supabase Auth y validación obligatoria contra `admin_users`.
   - Recuperación de contraseña (`/admin/recuperar-contrasena`).
@@ -31,4 +37,4 @@
   - Configuración de buckets y políticas de Supabase Storage.
   - Datos de demostración (seed) con 8 delicias artesanales y 6 categorías.
 - [x] **Calidad y Pruebas:**
-  - 25 pruebas unitarias automatizadas con Vitest cubriendo formateo CLP, WhatsApp, slugs, productos y categorías.
+  - 29 pruebas unitarias automatizadas con Vitest cubriendo formateo CLP, WhatsApp (individual y multiproducto), slugs, productos y categorías.
