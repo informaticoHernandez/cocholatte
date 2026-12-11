@@ -34,10 +34,16 @@
   - CRUD de categorías con validación de no eliminación si existen productos vinculados.
   - "Mi Sitio Web": edición visual organizada en 5 pestañas (Identidad Visual, Portada, Nosotros, Pedidos y Entregas, Contacto) con carga de imágenes a Supabase Storage (`site`), vista previa en tiempo real, opciones de ajuste (`cover`/`contain`) y encuadre (`center`, `top`, `bottom`, `left`, `right`), y restauración de predeterminados.
   - Configuración general: teléfono de WhatsApp, redes sociales, horarios y SEO.
+  - **Gestión de costos (privado solo para administradores):**
+    - Mantenedor de materias primas (`/admin/costos/materias-primas`) con conversión normalizada de unidades (`kg/g/mg`, `L/ml`, `unit`), costo unitario base, actualización rápida de precios, historial automático (`raw_material_price_history`) y consulta de recetas afectadas.
+    - Gestor de recetas y costos (`/admin/costos/recetas`) con buscador de materias primas, rendimiento, mano de obra activa, electricidad/gas, empaque, merma, otros costos y calculadora interactiva de precios en tiempo real.
+    - Pantalla de rentabilidad estimada (`/admin/costos/rentabilidad`) con KPIs, alertas de productos bajo costo o bajo margen, modalidad de precio, diferencia contra precio sugerido, filtros, ordenamiento y aplicación manual individual con confirmación de margen resultante.
+    - Configuración general de costos (`/admin/costos/configuracion`) con valores de referencia configurables y regla de redondeo comercial.
+    - Integración directa de precios con productos simples y variantes (`ProductPricingSection.vue` y `ProductCostTab.vue`): modalidades **Precio manual** y **Precio calculado por receta**, aplicación directa del precio sugerido y actualización automática opcional mediante triggers SQL transaccionales (`20261211120000_recipe_price_integration.sql`) con historial en `product_price_history`.
 - [x] **Persistencia & Seguridad:**
-  - Migración SQL completa con tablas base, migración `20261127000000_product_variants.sql` para variantes y `20261128000000_site_branding_and_images.sql` para identidad visual, logos y almacenamiento en bucket `site`.
-  - Políticas RLS para lectura pública de variantes y contenidos activos, mutación estricta de administradores, con GRANTs explícitos para roles `anon` y `authenticated`.
+  - Migración SQL completa con tablas base, `20261127000000_product_variants.sql`, `20261128000000_site_branding_and_images.sql`, `20261211000000_cost_management_module.sql` y `20261211120000_recipe_price_integration.sql` (auto-actualización transaccional de precios, RPC `apply_product_price_from_recipe` y tabla privada `product_price_history`).
+  - Políticas RLS estrictas con `is_admin()` y `REVOKE ALL` para `anon` en todas las tablas y funciones de costos.
   - Configuración de buckets y políticas de Supabase Storage.
   - Datos de demostración (seed) con 8 delicias artesanales y 6 categorías.
 - [x] **Calidad y Pruebas:**
-  - 35 pruebas unitarias automatizadas con Vitest cubriendo formateo CLP, WhatsApp (individual, multiproducto y con variantes de tamaño), slugs, productos, categorías y resolución de identidad visual/imágenes con fallback.
+  - 52 pruebas unitarias automatizadas con Vitest cubriendo formateo CLP, WhatsApp, slugs, productos, categorías, identidad visual, motor de costos, integración de precios por variante y actualización de carrito.

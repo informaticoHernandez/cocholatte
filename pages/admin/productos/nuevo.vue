@@ -3,14 +3,19 @@ import { ref, computed, watch, onMounted } from 'vue';
 import { Plus, Trash2 } from 'lucide-vue-next';
 import { useProducts } from '~/composables/useProducts';
 import { useCategories } from '~/composables/useCategories';
+import { useRecipes } from '~/composables/useRecipes';
+import { useCostSettings } from '~/composables/useCostSettings';
 import { useToast } from '~/composables/useToast';
 import { generateSlug } from '~/utils/slugify';
+import type { PricingMode, RoundingRule } from '~/types';
+import { calculatePricingComparison, calculateRecipeBreakdown } from '~/utils/costCalculator';
 import BaseInput from '~/components/base/BaseInput.vue';
 import BaseSelect from '~/components/base/BaseSelect.vue';
 import BaseTextarea from '~/components/base/BaseTextarea.vue';
 import BaseSwitch from '~/components/base/BaseSwitch.vue';
 import BaseButton from '~/components/base/BaseButton.vue';
 import ImageUploader from '~/components/base/ImageUploader.vue';
+import ProductPricingSection from '~/components/admin/ProductPricingSection.vue';
 
 definePageMeta({
   layout: 'admin',
@@ -19,7 +24,13 @@ definePageMeta({
 
 const { createProduct, uploadProductImage } = useProducts();
 const { categories, fetchCategories } = useCategories();
+const { recipes, fetchRecipes, saveAssignment } = useRecipes();
+const { settings: costSettings, fetchCostSettings } = useCostSettings();
 const toast = useToast();
+
+const simplePricingMode = ref<PricingMode>('manual');
+const simpleAutoUpdatePrice = ref(false);
+const simpleRecipeId = ref('');
 
 const form = ref({
   name: '',
@@ -52,8 +63,12 @@ const isSubmitting = ref(false);
 const errors = ref<Record<string, string>>({});
 
 onMounted(async () => {
-  await fetchCategories(true);
-  if (categories.value.length > 0) {
+  await Promise.all([
+    fetchCategories(true),
+    fetchRecipes(),
+    fetchCostSettings(),
+  ]);
+  if (categories.value.length > 0 && categories.value[0]) {
     form.value.category_id = categories.value[0].id;
   }
 });
@@ -140,8 +155,42 @@ const validateForm = () => {
   return Object.keys(errors.value).length === 0;
 };
 
+const resolvedSimpleRecipePrice = computed<number | null>(() => {
+  if (form.value.has_variants || simplePricingMode.value !== 'recipe' || !simpleRecipeId.value) return null;
+  const rec = recipes.value.find((r) => r.id === simpleRecipeId.value);
+  if (!rec) return null;
+  const breakdown = calculateRecipeBreakdown(rec, costSettings.value);
+  if (breakdown.presentationTotalCost <= 0) return null;
+  const pricing = calculatePricingComparison(
+    breakdown.presentationTotalCost,
+    breakdown.presentationIngredientsCost,
+    {
+      targetMargin: rec.target_margin,
+      multiplier: rec.pricing_multiplier,
+      roundingRule: (rec.rounding_rule || costSettings.value.default_rounding_rule) as RoundingRule,
+      selectedMethod: rec.pricing_method || costSettings.value.default_pricing_method,
+    },
+    costSettings.value
+  );
+  return pricing.recommendedPrice > 0 ? pricing.recommendedPrice : null;
+});
+
 const handleSave = async () => {
   if (isSubmitting.value) return;
+
+  if (!form.value.has_variants && simplePricingMode.value === 'recipe') {
+    if (!simpleRecipeId.value) {
+      toast.error('Selecciona una receta válida o cambia la modalidad a Precio manual.');
+      return;
+    }
+    if (resolvedSimpleRecipePrice.value && resolvedSimpleRecipePrice.value > 0) {
+      form.value.price = resolvedSimpleRecipePrice.value;
+    } else if (!form.value.price || form.value.price <= 0) {
+      toast.error('La receta seleccionada aún no tiene un costo calculable válido.');
+      return;
+    }
+  }
+
   if (!validateForm()) {
     toast.error(errors.value.variants || 'Revisa los campos obligatorios del formulario.');
     return;
@@ -195,6 +244,17 @@ const handleSave = async () => {
     );
 
     if (res.success) {
+      if (!form.value.has_variants && simpleRecipeId.value && (res as any).data?.id) {
+        await saveAssignment({
+          product_id: (res as any).data.id,
+          variant_id: null,
+          recipe_id: simpleRecipeId.value,
+          pricing_mode: simplePricingMode.value,
+          auto_update_price: simplePricingMode.value === 'recipe' ? simpleAutoUpdatePrice.value : false,
+          portion_quantity: 1,
+          quantity_factor: 1,
+        });
+      }
       toast.success('Producto creado con éxito');
       navigateTo('/admin/productos');
     } else {
@@ -267,19 +327,19 @@ const handleSave = async () => {
           :options="availabilityOptions"
         />
 
-        <!-- Precio CLP (Solo si no tiene variantes) -->
-        <div v-if="!form.has_variants">
-          <BaseInput
-            v-model="form.price"
-            type="number"
-            label="Precio en Pesos Chilenos (CLP)"
-            placeholder="24990"
-            required
-            hint="Ingresa sólo números enteros sin puntos ni comas."
-            :error="errors.price"
-          />
-        </div>
       </div>
+
+      <!-- Sección Precio de venta (Solo para productos simples) -->
+      <ProductPricingSection
+        v-if="!form.has_variants"
+        v-model:price="form.price"
+        v-model:pricing-mode="simplePricingMode"
+        v-model:auto-update-price="simpleAutoUpdatePrice"
+        v-model:recipe-id="simpleRecipeId"
+        :recipes="recipes"
+        :settings="costSettings"
+        :error="errors.price"
+      />
 
       <!-- Interruptor de Variantes de Tamaño -->
       <div class="pt-4 border-t border-stone-100">

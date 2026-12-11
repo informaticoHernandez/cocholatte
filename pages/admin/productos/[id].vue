@@ -4,14 +4,21 @@ import { useRoute } from 'vue-router';
 import { Plus, Trash2 } from 'lucide-vue-next';
 import { useProducts } from '~/composables/useProducts';
 import { useCategories } from '~/composables/useCategories';
+import { useRecipes } from '~/composables/useRecipes';
+import { useCostSettings } from '~/composables/useCostSettings';
 import { useToast } from '~/composables/useToast';
 import { generateSlug } from '~/utils/slugify';
+import type { PricingMode, ProductRecipeAssignment, RoundingRule } from '~/types';
+import { calculatePricingComparison, calculateRecipeBreakdown } from '~/utils/costCalculator';
 import BaseInput from '~/components/base/BaseInput.vue';
 import BaseSelect from '~/components/base/BaseSelect.vue';
 import BaseTextarea from '~/components/base/BaseTextarea.vue';
 import BaseSwitch from '~/components/base/BaseSwitch.vue';
 import BaseButton from '~/components/base/BaseButton.vue';
 import ImageUploader from '~/components/base/ImageUploader.vue';
+import ProductCostTab from '~/components/admin/ProductCostTab.vue';
+import ProductPricingSection from '~/components/admin/ProductPricingSection.vue';
+import { formatCLP } from '~/utils/currency';
 
 definePageMeta({
   layout: 'admin',
@@ -23,7 +30,15 @@ const productId = route.params.id as string;
 
 const { getProductById, updateProduct, uploadProductImage } = useProducts();
 const { categories, fetchCategories } = useCategories();
+const { recipes, fetchRecipes, fetchAssignments, saveAssignment } = useRecipes();
+const { settings: costSettings, fetchCostSettings } = useCostSettings();
 const toast = useToast();
+
+const originalProductPrice = ref<number>(0);
+const simpleAssignment = ref<ProductRecipeAssignment | null>(null);
+const simplePricingMode = ref<PricingMode>('manual');
+const simpleAutoUpdatePrice = ref(false);
+const simpleRecipeId = ref('');
 
 const form = ref({
   name: '',
@@ -54,11 +69,47 @@ const selectedFile = ref<File | null>(null);
 const isSubmitting = ref(false);
 const isLoading = ref(true);
 const errors = ref<Record<string, string>>({});
+const activeTab = ref<'info' | 'costs'>(route.query.tab === 'costs' ? 'costs' : 'info');
+
+const handleApplySuggestedPrice = (payload: { variantId: string | null; price: number }) => {
+  if (payload.variantId && form.value.has_variants) {
+    const targetVariant = variants.value.find((v) => v.id === payload.variantId);
+    if (targetVariant) {
+      targetVariant.price = payload.price;
+      toast.info(
+        `Precio sugerido (${formatCLP(payload.price)}) aplicado a "${targetVariant.name}". Guarda el producto para publicarlo.`
+      );
+      activeTab.value = 'info';
+    }
+  } else {
+    form.value.price = payload.price;
+    toast.info(
+      `Precio sugerido (${formatCLP(payload.price)}) trasladado al formulario. Guarda el producto para publicarlo.`
+    );
+    activeTab.value = 'info';
+  }
+};
 
 onMounted(async () => {
-  await fetchCategories(true);
-  const existing = await getProductById(productId);
+  await Promise.all([
+    fetchCategories(true),
+    fetchRecipes(),
+    fetchCostSettings(),
+  ]);
+  const [existing, existingAssignments] = await Promise.all([
+    getProductById(productId),
+    fetchAssignments(productId),
+  ]);
   if (existing) {
+    originalProductPrice.value = existing.price;
+    const foundSimple = existingAssignments.find((a) => a.variant_id === null) || null;
+    simpleAssignment.value = foundSimple;
+    if (foundSimple) {
+      simpleRecipeId.value = foundSimple.recipe_id;
+      simplePricingMode.value = foundSimple.pricing_mode || 'manual';
+      simpleAutoUpdatePrice.value = !!foundSimple.auto_update_price;
+    }
+
     form.value = {
       name: existing.name,
       slug: existing.slug,
@@ -165,8 +216,43 @@ const validateForm = () => {
   return Object.keys(errors.value).length === 0;
 };
 
+const resolvedSimpleRecipePrice = computed<number | null>(() => {
+  if (form.value.has_variants || simplePricingMode.value !== 'recipe' || !simpleRecipeId.value) return null;
+  const rec = recipes.value.find((r) => r.id === simpleRecipeId.value);
+  if (!rec) return null;
+  const breakdown = calculateRecipeBreakdown(rec, costSettings.value, simpleAssignment.value);
+  if (breakdown.presentationTotalCost <= 0) return null;
+  const pricing = calculatePricingComparison(
+    breakdown.presentationTotalCost,
+    breakdown.presentationIngredientsCost,
+    {
+      targetMargin: rec.target_margin,
+      multiplier: rec.pricing_multiplier,
+      roundingRule: (rec.rounding_rule || costSettings.value.default_rounding_rule) as RoundingRule,
+      selectedMethod: rec.pricing_method || costSettings.value.default_pricing_method,
+    },
+    costSettings.value
+  );
+  return pricing.recommendedPrice > 0 ? pricing.recommendedPrice : null;
+});
+
 const handleSave = async () => {
   if (isSubmitting.value) return;
+
+  // Si es producto simple con modalidad "precio por receta", aplicar el precio calculado válido
+  if (!form.value.has_variants && simplePricingMode.value === 'recipe') {
+    if (!simpleRecipeId.value) {
+      toast.error('Selecciona una receta válida o cambia la modalidad a Precio manual.');
+      return;
+    }
+    if (resolvedSimpleRecipePrice.value && resolvedSimpleRecipePrice.value > 0) {
+      form.value.price = resolvedSimpleRecipePrice.value;
+    } else if (!form.value.price || form.value.price <= 0) {
+      toast.error('La receta seleccionada aún no tiene un costo calculable válido.');
+      return;
+    }
+  }
+
   if (!validateForm()) {
     toast.error(errors.value.variants || 'Revisa los campos obligatorios del formulario.');
     return;
@@ -216,6 +302,23 @@ const handleSave = async () => {
     );
 
     if (res.success) {
+      // Guardar o actualizar modalidad de precio / receta para productos simples
+      if (!form.value.has_variants && simpleRecipeId.value) {
+        await saveAssignment({
+          id: simpleAssignment.value?.id,
+          product_id: productId,
+          variant_id: null,
+          recipe_id: simpleRecipeId.value,
+          pricing_mode: simplePricingMode.value,
+          auto_update_price: simplePricingMode.value === 'recipe' ? simpleAutoUpdatePrice.value : false,
+          portion_quantity: simpleAssignment.value?.portion_quantity ?? 1,
+          quantity_factor: simpleAssignment.value?.quantity_factor ?? 1,
+          override_active_work_minutes: simpleAssignment.value?.override_active_work_minutes ?? null,
+          override_energy_cost: simpleAssignment.value?.override_energy_cost ?? null,
+          override_packaging_cost: simpleAssignment.value?.override_packaging_cost ?? null,
+          override_other_cost: simpleAssignment.value?.override_other_cost ?? null,
+        });
+      }
       toast.success('Producto actualizado con éxito');
       navigateTo('/admin/productos');
     } else {
@@ -242,9 +345,38 @@ const handleSave = async () => {
       </div>
     </div>
 
+    <!-- Pestañas del Producto -->
+    <div v-if="!isLoading" class="flex border-b border-stone-200 overflow-x-auto gap-2">
+      <button
+        type="button"
+        @click="activeTab = 'info'"
+        class="py-3 px-5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap"
+        :class="activeTab === 'info' ? 'border-brand-pink text-brand-pink' : 'border-transparent text-stone-500 hover:text-brand-chocolate'"
+      >
+        Información del producto
+      </button>
+      <button
+        type="button"
+        @click="activeTab = 'costs'"
+        class="py-3 px-5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap"
+        :class="activeTab === 'costs' ? 'border-brand-pink text-brand-pink' : 'border-transparent text-stone-500 hover:text-brand-chocolate'"
+      >
+        Receta y costos
+      </button>
+    </div>
+
     <div v-if="isLoading" class="p-12 text-center text-stone-500">
       Cargando producto...
     </div>
+
+    <ProductCostTab
+      v-else-if="activeTab === 'costs'"
+      :product-id="productId"
+      :has-variants="form.has_variants"
+      :product-price="form.price"
+      :variants="variants"
+      @apply-suggested-price="handleApplySuggestedPrice"
+    />
 
     <form v-else @submit.prevent="handleSave" class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-card space-y-6">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -281,17 +413,21 @@ const handleSave = async () => {
           :options="availabilityOptions"
         />
 
-        <!-- Precio CLP (Solo si no tiene variantes) -->
-        <div v-if="!form.has_variants">
-          <BaseInput
-            v-model="form.price"
-            type="number"
-            label="Precio en Pesos Chilenos (CLP)"
-            required
-            :error="errors.price"
-          />
-        </div>
       </div>
+
+      <!-- Sección Precio de venta (Solo para productos simples) -->
+      <ProductPricingSection
+        v-if="!form.has_variants"
+        v-model:price="form.price"
+        v-model:pricing-mode="simplePricingMode"
+        v-model:auto-update-price="simpleAutoUpdatePrice"
+        v-model:recipe-id="simpleRecipeId"
+        :original-price="originalProductPrice"
+        :recipes="recipes"
+        :settings="costSettings"
+        :assignment="simpleAssignment"
+        :error="errors.price"
+      />
 
       <!-- Interruptor de Variantes de Tamaño -->
       <div class="pt-4 border-t border-stone-100">
